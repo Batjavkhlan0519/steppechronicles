@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { feature } from 'topojson-client';
+import inlineTopo from 'basemap-inline';
 
 // Natural Earth 1:50m хуурай газар (world-atlas@2) — public/ дотор өөрсдөө
 // хадгалсан тул гадаад CDN-ээс хамаарахгүй. Нэг удаа ачаалж, бүх газрын
-// зурагт хуваалцана.
-let cache = null;
+// зурагт хуваалцана. Ганц файлт бүтээцэд өгөгдөл шууд багтсан ирнэ.
+let cache = inlineTopo ? feature(inlineTopo, inlineTopo.objects.land) : null;
 let pending = null;
 
 export function loadBasemap() {
