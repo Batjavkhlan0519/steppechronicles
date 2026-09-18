@@ -1,240 +1,154 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import MapView from './components/MapView.jsx';
-import Timeline from './components/Timeline.jsx';
-import SidePanel from './components/SidePanel.jsx';
-import LessonModal from './components/LessonModal.jsx';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Header from './components/Header.jsx';
+import Footer from './components/Footer.jsx';
+import EventFolio from './components/EventFolio.jsx';
 import CommandPalette from './components/CommandPalette.jsx';
-import StoryPanel, { TourPicker } from './components/StoryMode.jsx';
-import EventsIndex from './components/EventsIndex.jsx';
-import Intro from './components/Intro.jsx';
-import regionData from './data/regions.json';
-import eventData from './data/events.json';
-import relationData from './data/relations.json';
-import tourData from './data/tours.json';
-import { parseHash, replaceHash, pushHash } from './lib/appState.js';
+import Home from './views/Home.jsx';
+import Atlas from './views/Atlas.jsx';
+import Story, { Tours } from './views/Story.jsx';
+import Chronology from './views/Chronology.jsx';
+import About from './views/About.jsx';
+import { parseHash, pushHash, replaceHash } from './lib/router.js';
+import { YEAR_MIN, YEAR_MAX, events, regions, tours, eventsById, toursById } from './lib/data.js';
 
-const YEAR_MIN = regionData.meta.yearRange[0];
-const YEAR_MAX = regionData.meta.yearRange[1];
-const SEEN_KEY = 'steppe-chronicles:seen';
+const RANGE = { yearMin: YEAR_MIN, yearMax: YEAR_MAX };
 
-function epochForYear(region, year) {
-  return region.epochs.find((e) => year >= e.from && year <= e.to) ?? null;
-}
+const TITLES = {
+  home: 'Талын Шастир — Евразийн тал нутаг, 1500–1911',
+  atlas: 'Атлас — Талын Шастир',
+  story: 'Өгүүлэмж — Талын Шастир',
+  events: 'Он дараалал — Талын Шастир',
+  about: 'Тухай — Талын Шастир',
+};
 
 export default function App() {
-  const initial = useMemo(
-    () => parseHash(window.location.hash, { yearMin: YEAR_MIN, yearMax: YEAR_MAX }),
-    []
-  );
-
-  const [mode, setMode] = useState(initial.mode);
-  const [year, setYear] = useState(initial.year);
-  const [selectedRegionId, setSelectedRegionId] = useState(initial.regionId);
-  const [activeEventId, setActiveEventId] = useState(initial.eventId);
-  const [highlightIds, setHighlightIds] = useState(null);
-  const [playing, setPlaying] = useState(false);
+  const [route, setRoute] = useState(() => parseHash(window.location.hash, RANGE));
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [tourId, setTourId] = useState(initial.tourId);
-  const [stepIndex, setStepIndex] = useState(initial.stepIndex);
-  const [query, setQuery] = useState(initial.query);
-  const [regionFilter, setRegionFilter] = useState(null);
-  const [showIntro, setShowIntro] = useState(() => {
-    if (window.location.hash) return false;
-    try { return !localStorage.getItem(SEEN_KEY); } catch { return true; }
-  });
+  const pushRef = useRef(false);
+  const writeTimer = useRef(null);
 
-  const events = eventData.events;
-  const regions = regionData.regions;
-  const tours = tourData.tours;
+  // Холбоос товших, буцах/урагшлах — хаягаас төлөв уншина.
+  useEffect(() => {
+    const onHash = () => setRoute(parseHash(window.location.hash, RANGE));
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
-  const activeTour = useMemo(
-    () => tours.find((t) => t.id === tourId) ?? null,
-    [tours, tourId]
-  );
-  const activeEvent = useMemo(
-    () => events.find((e) => e.id === activeEventId) ?? null,
-    [events, activeEventId]
-  );
-
-  const sortedEvents = useMemo(
-    () => [...events].sort((a, b) => a.year - b.year),
-    [events]
-  );
-
-  /* ---------- URL sync ---------- */
-  const stateForUrl = useMemo(
-    () => ({
-      mode,
-      year: Math.round(year),
-      regionId: selectedRegionId,
-      eventId: activeEventId,
-      tourId,
-      stepIndex,
-      query,
-    }),
-    [mode, year, selectedRegionId, activeEventId, tourId, stepIndex, query]
-  );
+  // Төлөв → хаяг. Он гүйлгэх зэрэг байнгын өөрчлөлтийг хойшлуулж бичнэ
+  // (Safari 30 секундэд 100-аас олон replaceState-д алдаа өгдөг).
+  useEffect(() => {
+    if (pushRef.current) {
+      pushRef.current = false;
+      clearTimeout(writeTimer.current);
+      pushHash(route);
+      return undefined;
+    }
+    clearTimeout(writeTimer.current);
+    writeTimer.current = setTimeout(() => replaceHash(route), 250);
+    return () => clearTimeout(writeTimer.current);
+  }, [route]);
 
   useEffect(() => {
-    if (showIntro) return;
-    replaceHash(stateForUrl);
-  }, [stateForUrl, showIntro]);
+    let t = TITLES[route.view] ?? TITLES.home;
+    if (route.eventId && eventsById[route.eventId]) t = `${eventsById[route.eventId].title} — Талын Шастир`;
+    else if (route.view === 'story' && route.tourId && toursById[route.tourId]) t = `${toursById[route.tourId].title} — Талын Шастир`;
+    document.title = t;
+  }, [route.view, route.eventId, route.tourId]);
 
-  // Хөтчийн буцах/урагшлах товчийг дэмжинэ.
+  // Хуудас солигдоход дээшээ гүйлгэнэ (өгүүлэмж өөрөө байрлалаа удирдана).
+  const lastView = useRef(route.view);
   useEffect(() => {
-    const onPop = () => {
-      const s = parseHash(window.location.hash, { yearMin: YEAR_MIN, yearMax: YEAR_MAX });
-      setMode(s.mode);
-      setActiveEventId(s.eventId);
-      setTourId(s.tourId);
-      setStepIndex(s.stepIndex);
-      setQuery(s.query);
+    if (lastView.current !== route.view) {
+      lastView.current = route.view;
+      if (route.view !== 'story') window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [route.view]);
 
-      // Түүхийн хаягт он агуулагддаггүй тул алхмаас нь сэргээнэ — эс тэгвэл
-      // буцах товч дарахад газрын зураг өмнөх он дээрээ гацна.
-      const step = s.mode === 'story'
-        ? tourData.tours.find((t) => t.id === s.tourId)?.steps[s.stepIndex]
-        : null;
-      if (step) {
-        setYear(step.year);
-        setSelectedRegionId(step.regionId);
-      } else {
-        setYear(s.year);
-        setSelectedRegionId(s.regionId);
-      }
-    };
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+  const navigate = useCallback((partial, { push = true } = {}) => {
+    pushRef.current = push;
+    setRoute((r) => ({ ...r, ...partial }));
   }, []);
 
-  /* ---------- Story mode drives year + region ---------- */
-  const currentStep = activeTour?.steps[stepIndex] ?? null;
-  useEffect(() => {
-    if (mode !== 'story' || !currentStep) return;
-    setPlaying(false);
-    setYear(currentStep.year);
-    setSelectedRegionId(currentStep.regionId);
-  }, [mode, currentStep]);
-
-  /* ---------- Derived map data ---------- */
-  const activeRegions = useMemo(() => {
-    const y = Math.round(year);
-    return regions
-      .map((r) => {
-        const epoch = epochForYear(r, y);
-        return epoch ? { id: r.id, name: r.name, epoch } : null;
-      })
-      .filter(Boolean);
-  }, [regions, year]);
-
-  const visibleEvents = useMemo(() => {
-    const y = Math.round(year);
-    return events.filter((ev) => Math.abs(ev.year - y) <= 12);
-  }, [events, year]);
-
-  const selected = selectedRegionId
-    ? activeRegions.find((r) => r.id === selectedRegionId) ?? null
-    : null;
-
-  /* ---------- Actions ---------- */
-  const openEvent = useCallback((ev) => {
-    if (!ev) return;
-    setPlaying(false);
-    setYear(ev.year);
-    setActiveEventId(ev.id);
-  }, []);
-
-  const openEventById = useCallback(
-    (id) => openEvent(events.find((e) => e.id === id)),
-    [events, openEvent]
-  );
-
-  const goMode = useCallback((next) => {
-    setMode(next);
-    setPlaying(false);
-    if (next !== 'story') setTourId(null);
-  }, []);
-
-  const startTour = useCallback((id) => {
-    setTourId(id);
-    setStepIndex(0);
-    setMode('story');
-    setPlaying(false);
-    pushHash({ mode: 'story', tourId: id, stepIndex: 0 });
-  }, []);
-
-  const handlePaletteSelect = useCallback(
-    (item) => {
-      setPaletteOpen(false);
-      if (item.type === 'event') {
-        goMode('explore');
-        openEventById(item.id);
-      } else if (item.type === 'region') {
-        goMode('explore');
-        setSelectedRegionId(item.id);
-      } else if (item.type === 'tour') {
-        startTour(item.id);
-      }
-    },
-    [goMode, openEventById, startTour]
-  );
-
-  /* ---------- Global keyboard ---------- */
+  /* ---------- Дэлхийн товчлуур ---------- */
   useEffect(() => {
     const onKey = (e) => {
       const tag = e.target.tagName;
-      const typing = tag === 'INPUT' || tag === 'TEXTAREA';
-
-      // ⌘K / Ctrl-K — хайлт хаанаас ч нээгдэнэ.
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA' || e.target.isContentEditable;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setPaletteOpen((v) => !v);
         return;
       }
-      if (e.key === '/' && !typing && !paletteOpen) {
+      if (e.key === '/' && !typing && !paletteOpen && !route.eventId) {
         e.preventDefault();
         setPaletteOpen(true);
-        return;
       }
-      if (paletteOpen || activeEvent || showIntro || typing) return;
-
-      if (mode === 'explore') {
-        if (e.key === ' ') {
-          e.preventDefault();
-          setPlaying((p) => !p);
-        } else if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          setPlaying(false);
-          if (e.shiftKey) {
-            const n = sortedEvents.find((ev) => ev.year > year);
-            if (n) setYear(n.year);
-          } else setYear((y) => Math.min(Math.round(y) + 1, YEAR_MAX));
-        } else if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          setPlaying(false);
-          if (e.shiftKey) {
-            const p = [...sortedEvents].reverse().find((ev) => ev.year < year);
-            if (p) setYear(p.year);
-          } else setYear((y) => Math.max(Math.round(y) - 1, YEAR_MIN));
-        }
-      }
-      if (e.key === 'Escape') setSelectedRegionId(null);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [mode, year, sortedEvents, activeEvent, paletteOpen, showIntro]);
+  }, [paletteOpen, route.eventId]);
 
-  const dismissIntro = (target) => {
-    try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* private mode */ }
-    setShowIntro(false);
-    goMode(target);
-  };
+  const openEvent = useCallback((id, year) => {
+    const ev = eventsById[id];
+    if (!ev) return;
+    navigate({ eventId: id, ...(year !== undefined && route.view === 'atlas' ? { year } : {}) });
+  }, [navigate, route.view]);
 
-  /* ---------- Render ---------- */
+  const handlePaletteSelect = useCallback((item) => {
+    setPaletteOpen(false);
+    if (item.type === 'event') {
+      const ev = eventsById[item.id];
+      if (route.view === 'home' || route.view === 'about') navigate({ view: 'atlas', year: ev.year, regionId: ev.regionId, eventId: ev.id });
+      else navigate({ eventId: ev.id, ...(route.view === 'atlas' ? { year: ev.year } : {}) });
+    } else if (item.type === 'region') {
+      navigate({ view: 'atlas', regionId: item.id, eventId: null });
+    } else if (item.type === 'tour') {
+      navigate({ view: 'story', tourId: item.id, step: 0, eventId: null });
+    }
+  }, [navigate, route.view]);
+
+  const activeEvent = route.eventId ? eventsById[route.eventId] ?? null : null;
+  const fullBleed = route.view === 'atlas';
+
+  let page;
+  if (route.view === 'atlas') {
+    page = (
+      <Atlas
+        year={route.year}
+        regionId={route.regionId}
+        activeEventId={route.eventId}
+        onChange={(p) => navigate(p, { push: false })}
+        onOpenEvent={openEvent}
+      />
+    );
+  } else if (route.view === 'story') {
+    page = route.tourId && toursById[route.tourId] ? (
+      <Story
+        tourId={route.tourId}
+        step={route.step}
+        onStep={(i) => navigate({ step: i }, { push: false })}
+        onOpenEvent={(id) => navigate({ eventId: id })}
+      />
+    ) : (
+      <Tours />
+    );
+  } else if (route.view === 'events') {
+    page = (
+      <Chronology
+        query={route.query}
+        regionFilter={route.regionFilter}
+        onChange={(p) => navigate(p, { push: false })}
+        onOpenEvent={(id) => navigate({ eventId: id })}
+      />
+    );
+  } else if (route.view === 'about') {
+    page = <About />;
+  } else {
+    page = <Home onNavigate={(p) => navigate({ ...p, eventId: null })} />;
+  }
+
   return (
-    <div className="app">
-      {/* Хаяг нь hash-router тул href="#main" гэвэл маршрут эвдэрнэ —
-          иймд фокусыг шууд шилжүүлнэ. */}
+    <>
       <a
         className="skip-link"
         href="#main"
@@ -247,106 +161,19 @@ export default function App() {
         Үндсэн агуулга руу шилжих
       </a>
 
-      <header className="app-header">
-        <div className="header-titles">
-          <h1>Талын Шастир</h1>
-          <span className="title-sub">1500–1911</span>
-        </div>
+      <Header view={route.view} year={route.year} onSearch={() => setPaletteOpen(true)} />
 
-        <nav className="mode-switch" aria-label="Горим">
-          {[
-            ['explore', 'Судлах'],
-            ['story', 'Түүхүүд'],
-            ['index', 'Жагсаалт'],
-          ].map(([m, label]) => (
-            <button
-              key={m}
-              className={`mode-btn ${mode === m ? 'active' : ''}`}
-              aria-current={mode === m ? 'page' : undefined}
-              onClick={() => goMode(m)}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
+      <main id="main">{page}</main>
 
-        <button className="search-trigger" onClick={() => setPaletteOpen(true)}>
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-            <path d="M11 11l4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-          <span className="search-trigger-label">Хайх</span>
-          <kbd>⌘K</kbd>
-        </button>
-      </header>
-
-      <main className="app-main" id="main" data-mode={mode}>
-        {mode === 'index' ? (
-          <EventsIndex
-            events={events}
-            regions={regions}
-            query={query}
-            onQuery={setQuery}
-            regionFilter={regionFilter}
-            onRegionFilter={setRegionFilter}
-            onOpenEvent={openEventById}
-          />
-        ) : mode === 'story' && !activeTour ? (
-          <TourPicker tours={tours} onPick={startTour} />
-        ) : (
-          <>
-            <div className="map-column">
-              <div className="map-frame">
-                <MapView
-                  viewBox={regionData.meta.viewBox}
-                  projectionConfig={regionData.meta.projection}
-                  regions={activeRegions}
-                  events={visibleEvents}
-                  selectedId={selectedRegionId}
-                  highlightIds={highlightIds}
-                  focusRegionId={mode === 'story' ? currentStep?.regionId : null}
-                  onSelectRegion={setSelectedRegionId}
-                  onSelectEvent={openEvent}
-                />
-              </div>
-              <Timeline
-                min={YEAR_MIN}
-                max={YEAR_MAX}
-                value={year}
-                onChange={setYear}
-                events={events}
-                onEventClick={openEvent}
-                playing={playing}
-                onTogglePlay={setPlaying}
-              />
-            </div>
-
-            {mode === 'story' && activeTour ? (
-              <StoryPanel
-                tour={activeTour}
-                stepIndex={stepIndex}
-                onStep={setStepIndex}
-                onExit={() => { setTourId(null); setStepIndex(0); }}
-                onOpenEvent={openEventById}
-              />
-            ) : (
-              <SidePanel
-                year={Math.round(year)}
-                region={selected}
-                regions={activeRegions}
-                relations={relationData.relations}
-                selectedRegionId={selectedRegionId}
-                onClose={() => setSelectedRegionId(null)}
-                onHighlight={setHighlightIds}
-                onSelectRegion={setSelectedRegionId}
-              />
-            )}
-          </>
-        )}
-      </main>
+      {!fullBleed && <Footer />}
 
       {activeEvent && (
-        <LessonModal event={activeEvent} onClose={() => setActiveEventId(null)} />
+        <EventFolio
+          event={activeEvent}
+          onClose={() => navigate({ eventId: null })}
+          onOpen={(id) => navigate({ eventId: id }, { push: false })}
+          onShowOnMap={(ev) => navigate({ view: 'atlas', year: ev.year, regionId: ev.regionId, eventId: null })}
+        />
       )}
 
       <CommandPalette
@@ -357,16 +184,6 @@ export default function App() {
         tours={tours}
         onSelect={handlePaletteSelect}
       />
-
-      {showIntro && (
-        <Intro
-          eventCount={events.length}
-          regionCount={regions.length}
-          tourCount={tours.length}
-          onExplore={() => dismissIntro('explore')}
-          onStories={() => dismissIntro('story')}
-        />
-      )}
-    </div>
+    </>
   );
 }

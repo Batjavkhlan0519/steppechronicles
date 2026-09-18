@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { searchAll } from '../lib/search.js';
 
-const TYPE_LABEL = { event: 'Үйл явдал', region: 'Бүс нутаг', tour: 'Түүх' };
+const TYPE_LABEL = { event: 'Үйл явдал', region: 'Бүс нутаг', tour: 'Өгүүлэмж' };
 
 export default function CommandPalette({ open, onClose, events, regions, tours, onSelect }) {
   const [query, setQuery] = useState('');
@@ -25,7 +25,7 @@ export default function CommandPalette({ open, onClose, events, regions, tours, 
         type: 'tour',
         id: t.id,
         title: t.title,
-        subtitle: `Түүх · ${t.range}`,
+        subtitle: `Өгүүлэмж · ${t.range}`,
       }));
     }
     return searchAll({ query, events, regions, tours });

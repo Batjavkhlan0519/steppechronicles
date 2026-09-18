@@ -1,0 +1,534 @@
+/* ============================================================
+   Газрын зураг
+   ============================================================ */
+.atlas-map {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  overflow: hidden;
+  background: var(--sea);
+  --k: 1;
+  --ks: 1;
+}
+
+.atlas-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: default;
+  font-family: var(--sans);
+}
+.atlas-map.interactive .atlas-svg { cursor: grab; }
+.atlas-map.interactive .atlas-svg:active { cursor: grabbing; }
+.atlas-map.ambient .atlas-svg { cursor: pointer; }
+
+.sea { fill: var(--sea); }
+.graticule { fill: none; stroke: var(--graticule); stroke-width: 0.7px; }
+.land { fill: var(--land); stroke: var(--coast); stroke-width: 0.55px; stroke-linejoin: round; }
+.lake { fill: var(--sea); stroke: var(--coast); stroke-width: 0.45px; }
+
+/* — Улсын будаг — */
+.region { cursor: pointer; }
+.atlas-map:not(.interactive) .region { cursor: inherit; }
+
+.region-fill {
+  fill-opacity: 0.3;
+  transition: fill-opacity 0.3s var(--ease);
+}
+.region-hatch { fill-opacity: 0.6; pointer-events: none; }
+.region-edge {
+  fill: none;
+  stroke-width: 1px;
+  stroke-linejoin: round;
+  stroke-opacity: 0.75;
+  transition: stroke-width 0.2s, stroke-opacity 0.3s;
+}
+.region.subordinate .region-fill { fill-opacity: 0.1; }
+.region.selected .region-fill { fill-opacity: 0.5; }
+.region.subordinate.selected .region-fill { fill-opacity: 0.28; }
+.region.selected .region-edge { stroke-width: 2px; stroke-opacity: 1; }
+.region.muted .region-fill { fill-opacity: 0.14; }
+.region.muted.subordinate .region-fill { fill-opacity: 0.05; }
+.region.muted .region-hatch { fill-opacity: 0.25; }
+.region.dim .region-fill { fill-opacity: 0.05; }
+.region.dim .region-hatch { fill-opacity: 0.12; }
+.region.dim .region-edge { stroke-opacity: 0.2; }
+.region:hover .region-fill { fill-opacity: 0.42; }
+.region.subordinate:hover .region-fill { fill-opacity: 0.22; }
+
+.region-label {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: calc(12.5px * var(--ls, 1) / var(--k));
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: calc(3.5px / var(--k));
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.region-label.dim { opacity: 0.45; }
+.region-label.off, .place.off { opacity: 0; }
+
+/* — Газарзүйн нэршил — */
+.place {
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: var(--land);
+  stroke-width: calc(3px / var(--k));
+  stroke-linejoin: round;
+  transition: opacity 0.3s;
+}
+.place.hidden { opacity: 0; }
+.place.sea, .place.lake {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 500;
+  fill: #5f7472;
+  stroke: var(--sea);
+}
+.place.sea { font-size: calc(14px * var(--ls, 1) / var(--k)); letter-spacing: 0.06em; }
+.place.lake { font-size: calc(11px / var(--k)); }
+.place.range {
+  font-family: var(--sans);
+  font-size: calc(9.5px * var(--ls, 1) / var(--k));
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  fill: #8b8474;
+}
+.place.land {
+  font-family: var(--display);
+  font-size: calc(12px * var(--ls, 1) / var(--k));
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  fill: #9b937f;
+}
+
+/* — Нарийн дэлгэц — */
+.atlas-map.dense .region-label { font-size: calc(10px / var(--k)); letter-spacing: 0.08em; }
+.atlas-map.dense .place.sea { font-size: calc(11px / var(--k)); }
+.atlas-map.dense .event-marker:not(.active) .event-year { display: none; }
+
+/* — Харилцааны нум — */
+.relation-arc {
+  fill: none;
+  stroke: var(--seal);
+  stroke-width: 1.4px;
+  stroke-dasharray: 5 4;
+  stroke-opacity: 0.9;
+  pointer-events: none;
+}
+
+/* — Үйл явдлын тэмдэг — */
+.event-marker { cursor: pointer; }
+.event-hit { fill: transparent; r: calc(14px / var(--k)); }
+.event-ring { fill: var(--paper); r: calc(6.5px / var(--k)); transition: r 0.2s; }
+.event-dot { fill: var(--seal); r: calc(3.8px / var(--k)); transition: r 0.2s; }
+.event-marker:hover .event-dot, .event-marker.active .event-dot { r: calc(5px / var(--k)); }
+.event-marker.active .event-ring { r: calc(9px / var(--k)); }
+.event-pulse {
+  fill: none;
+  stroke: var(--seal);
+  stroke-width: calc(1.5px / var(--k));
+  r: calc(9px / var(--k));
+  opacity: 0;
+}
+.event-marker.active .event-pulse { animation: pulse 2.2s ease-out infinite; }
+@keyframes pulse {
+  0% { r: calc(7px / var(--k)); opacity: 0.8; }
+  100% { r: calc(22px / var(--k)); opacity: 0; }
+}
+.event-marker.no-label .event-year { display: none; }
+.event-year {
+  font-family: var(--mono);
+  font-size: calc(10.5px / var(--k));
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: calc(3px / var(--k));
+  pointer-events: none;
+}
+
+.map-tip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 16px));
+  background: var(--ink);
+  color: var(--paper);
+  padding: 7px 10px 8px;
+  border-radius: 3px;
+  font-family: var(--sans);
+  font-size: 12.5px;
+  line-height: 1.35;
+  max-width: 260px;
+  pointer-events: none;
+  box-shadow: var(--shadow-soft);
+  z-index: 5;
+}
+.map-tip .tip-year { font-family: var(--mono); color: var(--paper-deep); font-size: 11px; margin-bottom: 2px; }
+
+.map-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+/* — Ойртуулах — */
+.map-zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  box-shadow: var(--shadow-soft);
+  border-radius: 3px;
+  overflow: hidden;
+  z-index: 4;
+}
+.map-zoom button {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--sans);
+  font-size: 16px;
+  cursor: pointer;
+}
+.map-zoom button:last-child { border-bottom: none; font-family: var(--mono); font-size: 9.5px; }
+.map-zoom button:hover:not(:disabled) { background: var(--paper-2); color: var(--ink); }
+.map-zoom button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* — Тайлбар (легенд) — */
+.map-legend {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 8px 6px;
+  max-width: 230px;
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+}
+.map-legend-title {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: 2px 8px 6px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  border: none;
+  background: transparent;
+  border-radius: 2px;
+  font-family: var(--sans);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  text-align: left;
+  cursor: pointer;
+}
+.legend-item:hover { background: var(--paper-2); color: var(--ink); }
+.legend-item.active { color: var(--ink); font-weight: 600; }
+.legend-item .swatch { width: 12px; height: 12px; }
+.legend-item .swatch.hatched {
+  background: repeating-linear-gradient(135deg, var(--c) 0 2px, transparent 2px 4.5px);
+  border: 1px solid var(--c);
+}
+.legend-item small { color: var(--ink-4); font-family: var(--mono); font-size: 10px; margin-left: auto; }
+
+/* ============================================================
+   Он цагийн хэрэгсэл
+   ============================================================ */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 18px 8px;
+  background: var(--paper);
+  user-select: none;
+}
+.tl-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.tl-play {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+.tl-play svg { width: 13px; height: 13px; }
+.tl-play:hover, .tl-play.playing { background: var(--seal); border-color: var(--seal); color: var(--on-seal); }
+.tl-year {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+.tl-year-num {
+  font-family: var(--display);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums proportional-nums;
+}
+.tl-era {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tl-jumps { margin-left: auto; display: flex; gap: 6px; }
+.tl-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 12px;
+  cursor: pointer;
+  max-width: 260px;
+}
+.tl-jump span.t { font-family: var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-jump:hover:not(:disabled) { color: var(--ink); border-color: var(--ink); }
+.tl-jump:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.tl-track {
+  position: relative;
+  height: 58px;
+  cursor: pointer;
+  touch-action: none;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.tl-track svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tl-era-band { fill: var(--paper-3); }
+.tl-era-band.active { fill: var(--seal-wash); }
+.tl-era-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--ink-3);
+}
+.tl-era-label.active { fill: var(--seal); }
+.tl-axis { stroke: var(--rule-strong); stroke-width: 1px; }
+.tl-tick { stroke: var(--rule-strong); stroke-width: 1px; }
+.tl-tick-label { font-family: var(--mono); font-size: 10px; fill: var(--ink-3); }
+.tl-head-line { stroke: var(--seal); stroke-width: 1.5px; }
+.tl-head-cap { fill: var(--seal); }
+
+.tl-events { position: absolute; left: 0; right: 0; top: 24px; height: 18px; }
+.tl-ev {
+  position: absolute;
+  top: 0;
+  width: 12px;
+  height: 18px;
+  margin-left: -6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.tl-ev::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 3px;
+  width: 2px;
+  height: 12px;
+  background: var(--ink-4);
+  border-radius: 1px;
+  transition: background 0.15s, transform 0.15s;
+}
+.tl-ev.near::before { background: var(--seal); }
+.tl-ev.active::before, .tl-ev:hover::before { background: var(--seal); transform: scaleY(1.35); }
+.tl-ev:focus-visible { outline: 2px solid var(--seal); outline-offset: 1px; }
+
+.tl-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 6px 9px 7px;
+  border-radius: 3px;
+  font-family: var(--sans);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 6;
+}
+.tl-tip .tip-year { font-family: var(--mono); color: var(--paper-deep); margin-right: 6px; }
+
+@media (max-width: 760px) {
+  .timeline { padding: 8px 12px 6px; }
+  .tl-year-num { font-size: 30px; }
+  .tl-era { display: none; }
+  .tl-jump span.t { display: none; }
+  .tl-track { height: 52px; }
+}
+
+/* ============================================================
+   Бүсийн самбар
+   ============================================================ */
+.drawer {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--paper);
+}
+.drawer-body { flex: 1; overflow-y: auto; padding: 24px 24px 40px; }
+.drawer-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.drawer-region { position: relative; }
+.drawer-eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.drawer-eyebrow .years { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+.drawer-name {
+  font-family: var(--display);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.05;
+  padding-right: 40px;
+}
+.drawer-epoch { font-family: var(--display); font-style: italic; font-size: 19px; color: var(--ink-2); margin-top: 6px; }
+.drawer-annotation { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 15.5px; line-height: 1.65; color: var(--ink-2); }
+
+.drawer-section { margin-top: 30px; }
+.drawer-section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 6px;
+}
+.drawer-section-title a { text-decoration: none; letter-spacing: 0; text-transform: none; font-family: var(--sans); font-size: 12.5px; color: var(--ink-2); }
+.drawer-section-title a:hover { color: var(--seal); }
+
+.rel-list, .ev-list { list-style: none; margin: 0; padding: 0; }
+.rel-item {
+  padding: 12px 8px;
+  margin: 0 -8px;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+  border-radius: 3px;
+}
+.rel-item:hover { background: var(--paper-2); }
+.rel-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 5px; }
+.rel-type {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: var(--paper-3);
+  color: var(--ink-2);
+}
+.rel-type.hot { background: var(--seal-wash); color: var(--seal-deep); }
+.rel-type.cool { background: #dfe6e2; color: #3a5a4a; }
+.rel-years { font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-left: auto; }
+.rel-parties { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 6px; }
+.rel-title { font-family: var(--serif); font-weight: 600; font-size: 15px; line-height: 1.35; }
+.rel-desc { font-size: 13.5px; line-height: 1.55; color: var(--ink-3); margin-top: 4px; }
+
+.ev-item {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 12px;
+  align-items: baseline;
+  width: 100%;
+  padding: 9px 8px;
+  margin: 0 -8px;
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 3px;
+  width: calc(100% + 16px);
+}
+.ev-item:hover { background: var(--paper-2); }
+.ev-item .y { font-family: var(--display); font-size: 20px; font-weight: 600; line-height: 1; color: var(--ink-2); }
+.ev-item.near .y { color: var(--seal); }
+.ev-item .t { font-family: var(--serif); font-size: 14.5px; line-height: 1.4; }
+
+.drawer-hint { font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.drawer-hint-sub { margin-top: 8px; font-family: var(--sans); font-size: 12.5px; color: var(--ink-4); }
+.drawer-legend { list-style: none; margin: 14px 0 0; padding: 0; }
+.drawer-legend li button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 8px;
+  margin: 0 -8px;
+  width: calc(100% + 16px);
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--ink);
+  border-radius: 3px;
+}
+.drawer-legend li button:hover { background: var(--paper-2); }
+.drawer-legend .epoch { margin-left: auto; font-family: var(--display); font-style: italic; font-size: 14px; color: var(--ink-3); text-align: right; }
+.drawer-legend .swatch { width: 12px; height: 12px; }
+.drawer-legend .swatch.hatched {
+  background: repeating-linear-gradient(135deg, var(--c) 0 2px, transparent 2px 4.5px);
+  border: 1px solid var(--c);
+}

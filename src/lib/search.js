@@ -75,7 +75,7 @@ export function searchAll({ query, events, regions, tours, limit = 24 }) {
         type: 'tour',
         id: t.id,
         title: t.title,
-        subtitle: `Түүх · ${t.range}`,
+        subtitle: `Өгүүлэмж · ${t.range}`,
         score: s,
       });
     }
