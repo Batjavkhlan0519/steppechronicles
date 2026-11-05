@@ -9,19 +9,23 @@ import Story, { Tours } from './views/Story.jsx';
 import Chronology from './views/Chronology.jsx';
 import About from './views/About.jsx';
 import { parseHash, pushHash, replaceHash } from './lib/router.js';
-import { YEAR_MIN, YEAR_MAX, events, regions, tours, eventsById, toursById } from './lib/data.js';
+import { YEAR_MIN, YEAR_MAX } from './lib/data.js';
+import { I18nProvider, LanguageGate, useI18n } from './i18n/I18n.jsx';
 
 const RANGE = { yearMin: YEAR_MIN, yearMax: YEAR_MAX };
 
-const TITLES = {
-  home: 'Талын Шастир — Евразийн тал нутаг, 1500–1911',
-  atlas: 'Атлас — Талын Шастир',
-  story: 'Өгүүлэмж — Талын Шастир',
-  events: 'Он дараалал — Талын Шастир',
-  about: 'Тухай — Талын Шастир',
-};
-
 export default function App() {
+  return (
+    <I18nProvider>
+      <Shell />
+      <LanguageGate />
+    </I18nProvider>
+  );
+}
+
+function Shell() {
+  const { t, data } = useI18n();
+  const { events, regions, tours, eventsById, toursById } = data;
   const [route, setRoute] = useState(() => parseHash(window.location.hash, RANGE));
   const [paletteOpen, setPaletteOpen] = useState(false);
   const pushRef = useRef(false);
@@ -49,11 +53,12 @@ export default function App() {
   }, [route]);
 
   useEffect(() => {
-    let t = TITLES[route.view] ?? TITLES.home;
-    if (route.eventId && eventsById[route.eventId]) t = `${eventsById[route.eventId].title} — Талын Шастир`;
-    else if (route.view === 'story' && route.tourId && toursById[route.tourId]) t = `${toursById[route.tourId].title} — Талын Шастир`;
-    document.title = t;
-  }, [route.view, route.eventId, route.tourId]);
+    const suffix = t('title.suffix');
+    let title = route.view === 'home' ? t('title.home') : `${t(`title.${route.view}`)}${suffix}`;
+    if (route.eventId && eventsById[route.eventId]) title = `${eventsById[route.eventId].title}${suffix}`;
+    else if (route.view === 'story' && route.tourId && toursById[route.tourId]) title = `${toursById[route.tourId].title}${suffix}`;
+    document.title = title;
+  }, [route.view, route.eventId, route.tourId, t, eventsById, toursById]);
 
   // Хуудас солигдоход дээшээ гүйлгэнэ (өгүүлэмж өөрөө байрлалаа удирдана).
   const lastView = useRef(route.view);
@@ -158,7 +163,7 @@ export default function App() {
           if (el) { el.setAttribute('tabindex', '-1'); el.focus(); }
         }}
       >
-        Үндсэн агуулга руу шилжих
+        {t('skip')}
       </a>
 
       <Header view={route.view} year={route.year} onSearch={() => setPaletteOpen(true)} />

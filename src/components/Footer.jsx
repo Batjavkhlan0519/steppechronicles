@@ -1,26 +1,25 @@
 import { href } from '../lib/router.js';
+import { useI18n } from '../i18n/I18n.jsx';
 
 export default function Footer() {
+  const { t, lang } = useI18n();
   return (
     <footer className="site-footer">
       <div>
-        <div className="foot-brand">Талын Шастир</div>
-        <p className="foot-note">
-          Дотоод Азийн дөрвөн зууны интерактив атлас. Бүх огноо, тоо баримт эрдэм шинжилгээний эх
-          сурвалжаар шалгагдсан; зөвхөн баталгаажсан эх сурвалжийн эшлэлийг үлдээсэн.
-        </p>
+        <div className="foot-brand">{t('brand')}</div>
+        <p className="foot-note">{t('foot.note')}</p>
       </div>
-      <nav aria-label="Хөлийн цэс">
-        <a href={href.atlas(1691)}>Атлас</a>
-        <a href="#/story">Өгүүлэмж</a>
-        <a href={href.events()}>Он дараалал</a>
-        <a href={href.about()}>Тухай ба аргачлал</a>
+      <nav aria-label={t('foot.navAria')}>
+        <a href={href.atlas(1691)}>{t('nav.atlas')}</a>
+        <a href="#/story">{t('nav.story')}</a>
+        <a href={href.events()}>{t('nav.events')}</a>
+        <a href={href.about()}>{t('nav.aboutLong')}</a>
       </nav>
-      <nav aria-label="Гадаад холбоос">
+      <nav aria-label={t('foot.extAria')}>
         <a href="https://github.com/Batjavkhlan0519/steppechronicles" target="_blank" rel="noreferrer">
-          GitHub дээрх эх код
+          {t('foot.source')}
         </a>
-        <span className="foot-en">Steppe Chronicles · an interactive atlas of Inner Asia, 1500–1911</span>
+        <span className="foot-en" lang={lang === 'en' ? 'mn' : 'en'}>{t('foot.tagline')}</span>
       </nav>
     </footer>
   );

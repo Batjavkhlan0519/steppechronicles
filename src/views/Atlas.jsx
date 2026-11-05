@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
+import * as d3 from 'd3';
 import AtlasMap from '../components/AtlasMap.jsx';
 import Timeline from '../components/Timeline.jsx';
 import RegionDrawer from '../components/RegionDrawer.jsx';
-import { activeRegionsFor, visibleEventsFor, events, YEAR_MIN, YEAR_MAX } from '../lib/data.js';
+import { YEAR_MIN, YEAR_MAX } from '../lib/data.js';
 import { regionColor } from '../lib/palette.js';
-import * as d3 from 'd3';
 import { polygonFeature } from '../lib/geo.js';
+import { useI18n } from '../i18n/I18n.jsx';
 
 /** Захирагдмал улсыг тайлбарт зураастай харуулахын тулд газрын зурагтай адил дүрмээр тодорхойлно. */
 function withSubordinate(regions) {
@@ -20,11 +21,12 @@ function withSubordinate(regions) {
 }
 
 export default function Atlas({ year, regionId, activeEventId, onChange, onOpenEvent }) {
+  const { t, data } = useI18n();
   const [playing, setPlaying] = useState(false);
   const [highlightIds, setHighlightIds] = useState(null);
 
-  const regions = useMemo(() => withSubordinate(activeRegionsFor(year)), [year]);
-  const visible = useMemo(() => visibleEventsFor(year), [year]);
+  const regions = useMemo(() => withSubordinate(data.activeRegionsFor(year)), [data, year]);
+  const visible = useMemo(() => data.visibleEventsFor(year), [data, year]);
   const selected = regionId ? regions.find((r) => r.id === regionId) ?? null : null;
 
   const setYear = (y) => onChange({ year: y });
@@ -35,6 +37,7 @@ export default function Atlas({ year, regionId, activeEventId, onChange, onOpenE
 
   return (
     <div className="view atlas">
+      <h1 className="sr-only">{t('atlas.h1')} · {Math.round(year)}</h1>
       <div className="atlas-stage">
         <AtlasMap
           regions={regions}
@@ -46,8 +49,8 @@ export default function Atlas({ year, regionId, activeEventId, onChange, onOpenE
           onSelectEvent={(ev) => { setPlaying(false); onOpenEvent(ev.id, ev.year); }}
           onBackgroundClick={() => selectRegion(null)}
         >
-          <div className="map-legend" aria-label="Тайлбар">
-            <div className="map-legend-title">{Math.round(year)} онд</div>
+          <div className="map-legend" aria-label={t('atlas.legendAria')}>
+            <div className="map-legend-title">{t('atlas.inYear', Math.round(year))}</div>
             {regions.map((r) => (
               <button
                 key={r.id}
@@ -72,7 +75,7 @@ export default function Atlas({ year, regionId, activeEventId, onChange, onOpenE
           max={YEAR_MAX}
           value={year}
           onChange={setYear}
-          events={events}
+          events={data.events}
           activeEventId={activeEventId}
           onEventClick={(ev) => onOpenEvent(ev.id, ev.year)}
           playing={playing}

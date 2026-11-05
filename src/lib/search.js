@@ -22,7 +22,7 @@ function scoreField(haystack, needle, weight) {
 /**
  * @returns {{type:'event'|'region'|'tour', id:string, year?:number, title:string, subtitle:string, score:number}[]}
  */
-export function searchAll({ query, events, regions, tours, limit = 24 }) {
+export function searchAll({ query, events, regions, tours, labels, limit = 24 }) {
   const q = norm(query);
   if (!q) return [];
 
@@ -62,7 +62,7 @@ export function searchAll({ query, events, regions, tours, limit = 24 }) {
         type: 'region',
         id: r.id,
         title: r.name,
-        subtitle: 'Бүс нутаг',
+        subtitle: labels.region,
         score: s,
       });
     }
@@ -75,7 +75,7 @@ export function searchAll({ query, events, regions, tours, limit = 24 }) {
         type: 'tour',
         id: t.id,
         title: t.title,
-        subtitle: `Өгүүлэмж · ${t.range}`,
+        subtitle: labels.tour(t.range),
         score: s,
       });
     }

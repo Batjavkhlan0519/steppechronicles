@@ -1,0 +1,96 @@
+{
+  "mongols": {
+    "name": "Mongol khanates",
+    "epochs": [
+      { "label": "Dayan Khan’s realm", "annotation": "Protected in his youth by Mandukhai Setsen Khatun, Batmönkh — Dayan Khan — reunited the Six Tümens of eastern Mongolia around 1500, restoring a single Chinggisid throne for the first time since the fall of the Yuan." },
+      { "label": "Six Tümens", "annotation": "Under Dayan Khan’s heirs the Six Tümens — Khalkha, Chakhar, Tümed, Ordos, Yünshiyebü and Uriankhai — were divided among his eleven sons: united in name, but power was scattering. Altan Khan became the most influential figure of the age." },
+      { "label": "Ligden Khan (last Great Khan)", "annotation": "Ligden Khan of the Chakhar, heir to the Yuan seal, proclaimed himself Great Khan of the Mongols. His attempt to unite the Mongols by force against the Manchus failed; he fled west and died of smallpox at Shira Tala in 1634." }
+    ]
+  },
+  "khoshut": {
+    "name": "Khoshut Mongols",
+    "epochs": [
+      { "label": "Khoshut Khanate", "annotation": "Founded by Güshi Khan in 1642, the Khoshut Khanate ruled both Kokonor and Tibet and was patron of the Fifth Dalai Lama — the strongest Mongol state south of the Gobi." },
+      { "label": "Khoshut (Kokonor only)", "annotation": "In 1717 a Dzungar army invaded Tibet, killed Lhazang Khan and ended Khoshut rule in Lhasa. The Khoshut withdrew to the Kokonor grasslands." },
+      { "label": "Khoshut jasag banners", "annotation": "After Lubsang Danzin’s rebellion of 1723 the Yongzheng Emperor divided the Kokonor Mongols into 29 jasag banners, ending the independent Khoshut khanate for good." }
+    ]
+  },
+  "khalkha": {
+    "name": "Khalkha Mongols",
+    "epochs": [
+      { "label": "Three Khalkha khanates", "annotation": "After Ligden’s death and Inner Mongolia’s submission to the Manchus, the Khalkha — descendants of Dayan Khan’s youngest son — were the last Mongols to keep their political independence. Three khans, Tüsheet, Setsen and Zasagt, each ruled their own realm." },
+      { "label": "Khalkha (Qing Outer Mongolia)", "annotation": "After the Dolonnor assembly of 1691, Khalkha became “Outer Mongolia,” a Qing protectorate governed by banner princes under the Lifan Yuan. Two hundred years in which the land survived but independence was lost." },
+      { "label": "Bogd Khanate", "annotation": "December 1911: the Eighth Jebtsundamba Khutugtu was enthroned at Ikh Khüree as the Bogd Khan and an independent Mongolian state was founded. The Qing amban Sando was expelled, ending 220 years of banner rule." }
+    ]
+  },
+  "dzungar": {
+    "name": "Dzungar Khanate",
+    "epochs": [
+      { "label": "Dzungar Khanate", "annotation": "The last great nomadic empire, founded by Erdeni Baatar. Under Galdan Boshugtu Khan it invaded Khalkha, and remained powerful until its defeat by the Qing at Zuunmod in 1696." },
+      { "label": "Dzungar Khanate (zenith)", "annotation": "Under Tsewang Rabtan and Galdan Tseren the Dzungars held the Tarim basin, briefly took Lhasa in 1717, and for half a century fought Qing armies to a standstill." },
+      { "label": "Dzungar Khanate (being destroyed)", "annotation": "After Amursana’s rebellion, Qing armies struck under the Qianlong Emperor’s order to “cut them off at the root.” War, smallpox and famine together destroyed most of the Oirat population; by 1758 the state no longer existed." },
+      { "label": "Dzungar lands (Qing Xinjiang)", "annotation": "On the emptied Dzungar lands the Qing created Xinjiang — “the new frontier.” In 1771 the Torghuts returning from the Volga settled here, bringing nomads back to the depopulated steppe." }
+    ]
+  },
+  "ming": {
+    "name": "Ming China",
+    "epochs": [
+      { "label": "Ming", "annotation": "Though the Ming still governed China in the age of the Wanli Emperor, it was being worn down by court factions, a falling silver supply and Mongol raids. Decades of crisis ended when Beijing fell in 1644 and the Manchus took it." }
+    ]
+  },
+  "qing": {
+    "name": "Qing Empire",
+    "epochs": [
+      { "label": "Later Jin / early Qing", "annotation": "Nurhaci founded the Later Jin among the Manchus in 1616; his son Hong Taiji renamed it Qing in 1636 and absorbed Inner Mongolia. Until 1644 the Qing was a frontier kingdom, not an empire." },
+      { "label": "Qing", "annotation": "After taking Beijing in 1644, the Manchu Qing inherited the Ming lands and brought China, Manchuria and Inner Mongolia under a single rule." },
+      { "label": "Qing (+ Outer Mongolia)", "annotation": "After Dolonnor in 1691 the Khalkha banners joined the empire. Qing armies projected power onto the Tibetan plateau (1720) and the Kokonor grasslands (1724)." },
+      { "label": "Qing (+ Xinjiang)", "annotation": "After destroying the Dzungars in 1755–58 the Qing reached the Tian Shan and the Pamirs. In the nineteenth century it lived through rebellions, the Opium Wars and reform movements, and finally collapsed in 1911." },
+      { "label": "Qing (collapsing — Xinhai Revolution)", "annotation": "The Xinhai Revolution, begun in October 1911, brought down the Qing state from within; it was gone the following year. At Ikh Khüree the amban Sando was expelled and the Bogd Khanate proclaimed, ending 220 years of Qing rule in Outer Mongolia that December." }
+    ]
+  },
+  "russia": {
+    "name": "Russian Empire",
+    "epochs": [
+      { "label": "Tsardom of Muscovy", "annotation": "From Ivan the Terrible to the early Romanovs, Muscovy pushed east across the vast expanse of Siberia, reaching the Pacific at Okhotsk in 1639. The steppe to the south remained nomad country." },
+      { "label": "Peter the Great’s Russia", "annotation": "In 1689 Russia concluded the Treaty of Nerchinsk with the Qing — the first treaty between China and a European power on equal terms. In 1721 Peter the Great proclaimed the Russian Empire." },
+      { "label": "Russian Empire", "annotation": "Under Catherine the Great Russia seized Crimea (1783), partitioned Poland and pushed toward Central Asia. By 1911 it enclosed the steppe entirely from the west and north." }
+    ]
+  },
+  "mughal": {
+    "name": "Mughal Empire",
+    "epochs": [
+      { "label": "Mughal Empire", "annotation": "From Babur (1526) through Akbar to Aurangzeb (to 1707), the Mughal Empire ruled most of the Indian subcontinent. Endless war in the Deccan emptied its treasury." },
+      { "label": "Mughals (decline)", "annotation": "After Aurangzeb the Mughal throne slid into civil war. Maratha cavalry collected tribute in the south, and imperial decrees ran only in the Doab plain." },
+      { "label": "Mughals (rump state)", "annotation": "After Nader Shah’s invasion of 1739 and Ahmad Shah Durrani’s repeated raids, the Mughal emperor became a pensioner of the Marathas and then of the British. The dynasty ended after the rebellion of 1857." }
+    ]
+  },
+  "persia": {
+    "name": "Persia",
+    "epochs": [
+      { "label": "Safavid Persia", "annotation": "The Safavid Empire, founded by Shah Ismail in 1501, made Twelver Shi‘ism the state religion of Persia. It peaked under Shah Abbas I; in 1722 Afghan rebels took Isfahan." },
+      { "label": "Hotaki interregnum", "annotation": "The Afghan Hotakis overthrew the Safavid government. In a decade of turmoil Ottoman and Russian armies tore off the west and the Caspian coast." },
+      { "label": "Afsharid Persia (Nader Shah)", "annotation": "Nader Shah took the throne in 1736, won back the Caucasus, sacked Delhi in 1739 (carrying off the Peacock Throne and the Koh-i-Noor) and built a short-lived empire from the Caspian to the Indus. He was assassinated in 1747." },
+      { "label": "Zand / Qajar Persia", "annotation": "Karim Khan Zand restored stability after 1750; from 1789 the Qajars reunited Persia. The nineteenth-century “Great Game” left Persia squeezed between Russia to the north and Britain to the south." }
+    ]
+  },
+  "ottoman": {
+    "name": "Ottoman Empire",
+    "epochs": [
+      { "label": "Ottoman Empire", "annotation": "At its height under Suleiman, the Ottoman Empire contracted gradually after 1683 and lost ground repeatedly in wars with Russia. As “the sick man of Europe” it survived until the First World War." }
+    ]
+  },
+  "joseon": {
+    "name": "Joseon Korea",
+    "epochs": [
+      { "label": "Joseon Korea", "annotation": "The Joseon dynasty (1392–1897) maintained a Neo-Confucian model of the state. After the Manchu invasion of 1637 it became a Qing tributary in place of the Ming, and survived two centuries of relative isolation." },
+      { "label": "Korean Empire", "annotation": "In 1897 Korea proclaimed itself an empire to assert its equality with the Qing and Japan. Japanese annexation followed soon after, in 1910." }
+    ]
+  },
+  "kazakh": {
+    "name": "Kazakh Khanate",
+    "epochs": [
+      { "label": "Kazakh Three Zhuzes", "annotation": "The Kazakh Khanate ruled the western steppe through three loose hordes — the Senior, Middle and Junior Zhuz. Constant Dzungar raids from the east culminated in the Aqtaban Shubyryndy of 1723, the “Years of Great Disaster,” which scarred Kazakh life." },
+      { "label": "Kazakhs (under Russian protection)", "annotation": "In 1731 Abulkhair Khan of the Junior Zhuz swore allegiance to Empress Anna; the Middle Zhuz followed in 1740. By the 1860s Russia had absorbed all three Zhuzes into its Steppe and Turkestan provinces." }
+    ]
+  }
+}

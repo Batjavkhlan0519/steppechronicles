@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { searchAll } from '../lib/search.js';
-
-const TYPE_LABEL = { event: 'Үйл явдал', region: 'Бүс нутаг', tour: 'Өгүүлэмж' };
+import { useI18n } from '../i18n/I18n.jsx';
 
 export default function CommandPalette({ open, onClose, events, regions, tours, onSelect }) {
+  const { t } = useI18n();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const inputRef = useRef(null);
@@ -21,15 +21,18 @@ export default function CommandPalette({ open, onClose, events, regions, tours, 
   const results = useMemo(() => {
     if (!query.trim()) {
       // Хоосон үед санал болгох эхлэлүүд.
-      return tours.map((t) => ({
+      return tours.map((tour) => ({
         type: 'tour',
-        id: t.id,
-        title: t.title,
-        subtitle: `Өгүүлэмж · ${t.range}`,
+        id: tour.id,
+        title: tour.title,
+        subtitle: t('pal.tourSub', tour.range),
       }));
     }
-    return searchAll({ query, events, regions, tours });
-  }, [query, events, regions, tours]);
+    return searchAll({
+      query, events, regions, tours,
+      labels: { region: t('pal.region'), tour: (range) => t('pal.tourSub', range) },
+    });
+  }, [query, events, regions, tours, t]);
 
   useEffect(() => {
     setActive(0);
@@ -70,7 +73,7 @@ export default function CommandPalette({ open, onClose, events, regions, tours, 
         className="palette"
         role="dialog"
         aria-modal="true"
-        aria-label="Хайлт"
+        aria-label={t('pal.aria')}
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="palette-input-row">
@@ -83,8 +86,8 @@ export default function CommandPalette({ open, onClose, events, regions, tours, 
             className="palette-input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Үйл явдал, он, бүс нутаг хайх…"
-            aria-label="Хайх"
+            placeholder={t('pal.placeholder')}
+            aria-label={t('search.label')}
             autoComplete="off"
             spellCheck="false"
           />
@@ -93,7 +96,7 @@ export default function CommandPalette({ open, onClose, events, regions, tours, 
 
         <div className="palette-results" ref={listRef} role="listbox">
           {results.length === 0 && (
-            <p className="palette-empty">«{query}» гэсэн илэрц олдсонгүй.</p>
+            <p className="palette-empty">{t('pal.empty', query)}</p>
           )}
           {results.map((r, i) => (
             <button
@@ -105,7 +108,7 @@ export default function CommandPalette({ open, onClose, events, regions, tours, 
               onMouseEnter={() => setActive(i)}
               onClick={() => onSelect(r)}
             >
-              <span className={`palette-badge badge-${r.type}`}>{TYPE_LABEL[r.type]}</span>
+              <span className={`palette-badge badge-${r.type}`}>{t(`pal.${r.type}`)}</span>
               <span className="palette-title">{r.title}</span>
               <span className="palette-sub">{r.subtitle}</span>
             </button>
@@ -113,8 +116,8 @@ export default function CommandPalette({ open, onClose, events, regions, tours, 
         </div>
 
         <div className="palette-foot">
-          <span><kbd>↑</kbd><kbd>↓</kbd> сонгох</span>
-          <span><kbd>↵</kbd> нээх</span>
+          <span><kbd>↑</kbd><kbd>↓</kbd> {t('pal.select')}</span>
+          <span><kbd>↵</kbd> {t('pal.open')}</span>
         </div>
       </div>
     </div>

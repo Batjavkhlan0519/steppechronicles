@@ -5,6 +5,7 @@ import { useBasemap } from '../lib/useBasemap.js';
 import { useSize } from '../lib/useSize.js';
 import { regionColor, regionInk } from '../lib/palette.js';
 import places from '../data/places.json';
+import { useI18n } from '../i18n/I18n.jsx';
 
 /**
  * CSS дэх prefers-reduced-motion дүрэм d3-ийн JS шилжилтэд нөлөөлдөггүй тул
@@ -54,9 +55,10 @@ export default function AtlasMap({
   onSelectEvent,
   onBackgroundClick,
   className = '',
-  ariaLabel = 'Евразийн түүхэн газрын зураг',
+  ariaLabel,
   children,
 }) {
+  const { t, lang } = useI18n();
   const { ref: frameRef, width, height } = useSize();
   const svgRef = useRef(null);
   const zoomRef = useRef(null);
@@ -89,8 +91,8 @@ export default function AtlasMap({
   const landPath = useMemo(() => (land ? path(land) : null), [land, path]);
   const graticulePath = useMemo(() => path(d3.geoGraticule().step([10, 10])()), [path]);
   const lakePaths = useMemo(
-    () => places.lakes.map((l) => ({ name: l.name, d: path(polygonFeature(l.polygon)) })),
-    [path]
+    () => places.lakes.map((l) => ({ name: lang === 'mn' ? l.name : l.en ?? l.name, d: path(polygonFeature(l.polygon)) })),
+    [path, lang]
   );
   const placeLabels = useMemo(
     () =>
@@ -101,10 +103,10 @@ export default function AtlasMap({
           let minK = 1;
           if (p.kind === 'lake' && SMALL_LAKES.has(p.name)) minK = 1.7;
           else if (dense && p.kind !== 'sea') minK = 1.6;
-          return { ...p, x: xy[0], y: xy[1], minK };
+          return { ...p, label: lang === 'mn' ? p.name : p.en ?? p.name, x: xy[0], y: xy[1], minK };
         })
         .filter(Boolean),
-    [projection, dense]
+    [projection, dense, lang]
   );
 
   // Том улс эхэлж зурагдаж, жижиг (захирагдмал) улс дээр нь давхарлана.
@@ -350,7 +352,7 @@ export default function AtlasMap({
           height={h}
           viewBox={`0 0 ${w} ${h}`}
           role="img"
-          aria-label={ariaLabel}
+          aria-label={ariaLabel ?? t('map.aria')}
           style={{ '--ls': labelScale }}
           onClick={() => cb.current.onBackgroundClick?.()}
         >
@@ -393,7 +395,7 @@ export default function AtlasMap({
                   textAnchor="middle"
                   transform={`translate(${p.x},${p.y}) rotate(${p.angle ?? 0})`}
                 >
-                  {p.name}
+                  {p.label}
                 </text>
               ))}
             </g>
@@ -403,7 +405,7 @@ export default function AtlasMap({
         </svg>
       )}
 
-      {!land && <div className="map-loading">Газрын зураг ачаалж байна…</div>}
+      {!land && <div className="map-loading">{t('map.loading')}</div>}
 
       {tip && (
         <div className="map-tip" style={{ left: tip.x, top: tip.y }}>
@@ -413,10 +415,10 @@ export default function AtlasMap({
       )}
 
       {interactive && showZoom && (
-        <div className="map-zoom" aria-label="Ойртуулах">
-          <button type="button" onClick={() => zoomBy(1.6)} disabled={k >= 7} aria-label="Ойртуулах">+</button>
-          <button type="button" onClick={() => zoomBy(1 / 1.6)} disabled={k <= 1} aria-label="Холдуулах">−</button>
-          <button type="button" onClick={zoomReset} disabled={k <= 1.001} aria-label="Анхны байдалд">
+        <div className="map-zoom" role="group" aria-label={t('map.zoom')}>
+          <button type="button" onClick={() => zoomBy(1.6)} disabled={k >= 7} aria-label={t('map.zoomIn')}>+</button>
+          <button type="button" onClick={() => zoomBy(1 / 1.6)} disabled={k <= 1} aria-label={t('map.zoomOut')}>−</button>
+          <button type="button" onClick={zoomReset} disabled={k <= 1.001} aria-label={t('map.zoomReset')}>
             {Math.round(k * 100)}%
           </button>
         </div>

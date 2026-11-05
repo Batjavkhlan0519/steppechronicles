@@ -4,13 +4,15 @@ import { makeProjection, polygonFeature } from '../lib/geo.js';
 import { useBasemap } from '../lib/useBasemap.js';
 import { regionColor } from '../lib/palette.js';
 import { eraForYear } from '../lib/eras.js';
-import { events, regionsById, epochForYear } from '../lib/data.js';
+import { useI18n } from '../i18n/I18n.jsx';
 
 const LW = 200;
 const LH = 140;
 
 /** Жижиг байршлын зураг — тухайн үеийн улсын хүрээ ба үйл явдлын цэг. */
 function Locator({ event }) {
+  const { data } = useI18n();
+  const { regionsById, epochForYear } = data;
   const land = useBasemap();
   const projection = useMemo(() => makeProjection(LW, LH, { padding: 4 }), []);
   const path = useMemo(() => d3.geoPath(projection), [projection]);
@@ -34,6 +36,9 @@ function Locator({ event }) {
 }
 
 export default function EventFolio({ event, onClose, onOpen, onShowOnMap }) {
+  const { t, lang, data } = useI18n();
+  const { events, regionsById } = data;
+  const [qOpen, qClose] = lang === 'en' ? ['“', '”'] : ['«', '»'];
   const sheetRef = useRef(null);
   const restoreRef = useRef(null);
 
@@ -93,7 +98,7 @@ export default function EventFolio({ event, onClose, onOpen, onShowOnMap }) {
         aria-modal="true"
         aria-labelledby="folio-title"
       >
-        <button type="button" className="icon-btn folio-close" onClick={onClose} aria-label="Хаах">
+        <button type="button" className="icon-btn folio-close" onClick={onClose} aria-label={t('close')}>
           <svg viewBox="0 0 14 14" aria-hidden="true">
             <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
           </svg>
@@ -111,7 +116,7 @@ export default function EventFolio({ event, onClose, onOpen, onShowOnMap }) {
               {era && (
                 <>
                   <span className="sep">·</span>
-                  <span className="t-eyebrow">{era.label}</span>
+                  <span className="t-eyebrow">{t(`era.${era.from}`)}</span>
                 </>
               )}
             </div>
@@ -130,14 +135,14 @@ export default function EventFolio({ event, onClose, onOpen, onShowOnMap }) {
 
           {verified && (
             <section className="folio-section">
-              <h3>Эх сурвалжийн эшлэл</h3>
+              <h3>{t('folio.quote')}</h3>
               <blockquote className="folio-quote">
-                <p>«{event.source.quote}»</p>
+                <p>{qOpen}{event.source.quote}{qClose}</p>
                 <cite>— {event.source.attribution}</cite>
               </blockquote>
               <p className="folio-quote-note">
-                <span className="verify-badge yes">Баталгаажсан</span>
-                <span>Энэ эшлэл баримтжуулсан, шалгах боломжтой эх сурвалжид үндэслэсэн.</span>
+                <span className="verify-badge yes">{t('folio.verified')}</span>
+                <span>{t('folio.verifiedNote')}</span>
               </p>
             </section>
           )}
@@ -145,14 +150,14 @@ export default function EventFolio({ event, onClose, onOpen, onShowOnMap }) {
 
         <footer className="folio-foot">
           <button type="button" className="folio-nav prev" disabled={!prev} onClick={() => prev && onOpen(prev.id)}>
-            <span className="dir">← Өмнөх</span>
+            <span className="dir">{t('folio.prev')}</span>
             {prev && <span className="ttl"><b>{prev.year}</b>{prev.title}</span>}
           </button>
           <button type="button" className="btn small" onClick={() => onShowOnMap(event)}>
-            Атлас дээр харах
+            {t('folio.showMap')}
           </button>
           <button type="button" className="folio-nav next" disabled={!next} onClick={() => next && onOpen(next.id)}>
-            <span className="dir">Дараах →</span>
+            <span className="dir">{t('folio.next')}</span>
             {next && <span className="ttl"><b>{next.year}</b>{next.title}</span>}
           </button>
         </footer>

@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { RELATION_META } from '../lib/eras.js';
+import { RELATION_TONE } from '../lib/eras.js';
 import { regionColor } from '../lib/palette.js';
-import { eventsOfRegion, relationsFor, regionsById } from '../lib/data.js';
 import { href } from '../lib/router.js';
+import { useI18n } from '../i18n/I18n.jsx';
 
 function Swatch({ id, hatched }) {
   const c = regionColor(id);
@@ -16,43 +16,37 @@ function Swatch({ id, hatched }) {
 }
 
 function RelationList({ year, regionId, activeById, onHighlight, onSelectRegion }) {
-  const list = useMemo(() => relationsFor(year, regionId), [year, regionId]);
+  const { t, data } = useI18n();
+  const list = useMemo(() => data.relationsFor(year, regionId), [data, year, regionId]);
   if (list.length === 0) {
-    return (
-      <p className="drawer-hint-sub">
-        {regionId ? 'Энэ онд тус улсын бүртгэгдсэн харилцаа байхгүй.' : 'Энэ онд бүртгэгдсэн харилцаа байхгүй.'}
-      </p>
-    );
+    return <p className="drawer-hint-sub">{t(regionId ? 'drawer.noRelRegion' : 'drawer.noRel')}</p>;
   }
   return (
     <ul className="rel-list">
-      {list.map((rel) => {
-        const meta = RELATION_META[rel.type] ?? { label: rel.type, tone: 'neutral' };
-        return (
-          <li
-            key={rel.id}
-            className="rel-item"
-            onMouseEnter={() => onHighlight(rel.parties)}
-            onMouseLeave={() => onHighlight(null)}
-            onClick={() => onSelectRegion(rel.parties.find((p) => p !== regionId) ?? rel.parties[0])}
-          >
-            <div className="rel-head">
-              <span className={`rel-type ${meta.tone}`}>{meta.label}</span>
-              <span className="rel-years">{rel.from}–{rel.to}</span>
-            </div>
-            <div className="rel-parties">
-              {rel.parties.map((pid) => (
-                <span key={pid} className="region-chip">
-                  <Swatch id={pid} hatched={activeById[pid]?.subordinate} />
-                  {regionsById[pid]?.name ?? pid}
-                </span>
-              ))}
-            </div>
-            <p className="rel-title">{rel.title}</p>
-            <p className="rel-desc">{rel.description}</p>
-          </li>
-        );
-      })}
+      {list.map((rel) => (
+        <li
+          key={rel.id}
+          className="rel-item"
+          onMouseEnter={() => onHighlight(rel.parties)}
+          onMouseLeave={() => onHighlight(null)}
+          onClick={() => onSelectRegion(rel.parties.find((p) => p !== regionId) ?? rel.parties[0])}
+        >
+          <div className="rel-head">
+            <span className={`rel-type ${RELATION_TONE[rel.type] ?? 'neutral'}`}>{t(`rel.${rel.type}`)}</span>
+            <span className="rel-years">{rel.from}–{rel.to}</span>
+          </div>
+          <div className="rel-parties">
+            {rel.parties.map((pid) => (
+              <span key={pid} className="region-chip">
+                <Swatch id={pid} hatched={activeById[pid]?.subordinate} />
+                {data.regionsById[pid]?.name ?? pid}
+              </span>
+            ))}
+          </div>
+          <p className="rel-title">{rel.title}</p>
+          <p className="rel-desc">{rel.description}</p>
+        </li>
+      ))}
     </ul>
   );
 }
@@ -66,23 +60,22 @@ export default function RegionDrawer({
   onSelectRegion,
   onOpenEvent,
 }) {
+  const { t, data } = useI18n();
   const activeById = useMemo(
     () => Object.fromEntries(activeRegions.map((r) => [r.id, r])),
     [activeRegions]
   );
-  const regionEvents = useMemo(() => (region ? eventsOfRegion(region.id) : []), [region]);
+  const regionEvents = useMemo(() => (region ? data.eventsOfRegion(region.id) : []), [data, region]);
 
   if (!region) {
     return (
-      <aside className="drawer" aria-label="Бүс нутаг">
+      <aside className="drawer" aria-label={t('drawer.aria')}>
         <div className="drawer-body">
-          <p className="drawer-hint">
-            Газрын зураг дээрх улсыг товшоод тухайн үеийн байдал, харилцаа, үйл явдлыг нь уншина уу.
-          </p>
+          <p className="drawer-hint">{t('drawer.hint')}</p>
           <div className="drawer-section">
             <div className="drawer-section-title">
-              <span>{year} онд газрын зурагт</span>
-              <span>{activeRegions.length} улс</span>
+              <span>{t('drawer.onMap', year)}</span>
+              <span>{t('drawer.nPolities', activeRegions.length)}</span>
             </div>
             <ul className="drawer-legend">
               {activeRegions.map((r) => (
@@ -98,7 +91,7 @@ export default function RegionDrawer({
           </div>
           <div className="drawer-section">
             <div className="drawer-section-title">
-              <span>Энэ оны харилцаа</span>
+              <span>{t('drawer.relationsNow')}</span>
             </div>
             <RelationList
               year={year}
@@ -119,7 +112,7 @@ export default function RegionDrawer({
     <aside className="drawer" aria-label={name}>
       <div className="drawer-body">
         <div className="drawer-region">
-          <button type="button" className="icon-btn drawer-close" onClick={onClose} aria-label="Хаах">
+          <button type="button" className="icon-btn drawer-close" onClick={onClose} aria-label={t('close')}>
             <svg viewBox="0 0 14 14" aria-hidden="true">
               <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             </svg>
@@ -135,7 +128,7 @@ export default function RegionDrawer({
 
         <div className="drawer-section">
           <div className="drawer-section-title">
-            <span>{year} оны харилцаа</span>
+            <span>{t('drawer.relationsIn', year)}</span>
           </div>
           <RelationList
             year={year}
@@ -148,8 +141,8 @@ export default function RegionDrawer({
 
         <div className="drawer-section">
           <div className="drawer-section-title">
-            <span>Үйл явдал · {regionEvents.length}</span>
-            <a href={href.events('', region.id)}>Он дараалалд →</a>
+            <span>{t('drawer.events', regionEvents.length)}</span>
+            <a href={href.events('', region.id)}>{t('drawer.toChrono')}</a>
           </div>
           <ul className="ev-list">
             {regionEvents.map((ev) => (

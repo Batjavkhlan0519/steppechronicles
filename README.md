@@ -7,8 +7,10 @@ Twelve polities whose borders shift year by year on a real projection · seventy
 written as a five-part reading · forty-three inter-state relations · five guided narratives that
 move the map as you scroll · quotations only where a real, verifiable source exists.
 
-The interface is entirely in Mongolian by design: this history is usually told to Mongolians in
-someone else's language.
+**Bilingual — English and Mongolian.** First-time visitors choose a language; the EN · МН switch in
+the header changes it at any time without losing your place. The Mongolian text is the original;
+the English is a faithful translation kept in separate overlay files, so dates, coordinates and
+other facts come from one source in both languages.
 
 ## Дотор нь юу байгаа вэ
 
@@ -37,7 +39,10 @@ CDN-ээс хамааралгүй). Проекц — Дотоод Азид тө�
 - `events.json` — 70 үйл явдал (`id`, `year`, `regionId`, `lngLat`, 5 карт, эх сурвалж)
 - `relations.json` — 43 харилцаа (дайн, гэрээ, захирагдал, худалдаа …)
 - `tours.json` — 5 өгүүлэмж, алхам бүр он + бүс + үйл явдал руу холбоотой
-- `places.json` — газарзүйн нэршил ба нуурын тойм (ойролцоо)
+- `places.json` — газарзүйн нэршил ба нуурын тойм (ойролцоо), англи нэртэй
+- `en/` — англи орчуулгын давхарга (`events`, `regions`, `relations`, `tours`), id-аар нь эх өгөгдөл дээр давхарлана
+
+Интерфейсийн бичвэр — `src/i18n/strings.js`. Шинэ хэл нэмэхдээ тэнд нэг объект, `src/data/<lang>/` дотор давхарга нэмэхэд хангалттай.
 
 Шинэ үйл явдал нэмэхдээ `id` давхцахгүй байх, `lngLat` нь 33 ≤ lng ≤ 145, 5 ≤ lat ≤ 73 хүрээнд
 байхыг шалгана уу. Судалгааны тэмдэглэл — `RESEARCH_NOTES.md`, шалгалтын тайлан —

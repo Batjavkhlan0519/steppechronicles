@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { REGION_GROUPS } from '../lib/eras.js';
 import { regionColor, isLight } from '../lib/palette.js';
-import { regions, regionsById, YEAR_MIN, YEAR_MAX } from '../lib/data.js';
+import { YEAR_MIN, YEAR_MAX } from '../lib/data.js';
+import { useI18n } from '../i18n/I18n.jsx';
 
 const W = 1000;
 const LABEL_W = 176;
@@ -13,6 +14,8 @@ const TICKS = [1500, 1550, 1600, 1650, 1700, 1750, 1800, 1850, 1900];
 
 /** 12 улсын 411 жил — эпох бүр нэг зурвас. Товшвол атлас тэр он руу очно. */
 export default function EmpireChart({ year = null, onPick }) {
+  const { t, data } = useI18n();
+  const { regions, regionsById } = data;
   const [hover, setHover] = useState(null);
   const [tip, setTip] = useState(null);
 
@@ -22,7 +25,7 @@ export default function EmpireChart({ year = null, onPick }) {
     const out = [];
     let y = TOP;
     for (const g of REGION_GROUPS) {
-      out.push({ kind: 'group', label: g.label, y });
+      out.push({ kind: 'group', label: t(g.key), y });
       y += GROUP_H;
       for (const id of g.ids) {
         const r = regionsById[id];
@@ -33,7 +36,7 @@ export default function EmpireChart({ year = null, onPick }) {
       y += 6;
     }
     return { rows: out, height: y + 8 };
-  }, []);
+  }, [t, regionsById]);
 
   const onMove = (e) => {
     const svg = e.currentTarget;
@@ -49,7 +52,7 @@ export default function EmpireChart({ year = null, onPick }) {
       <svg
         viewBox={`0 0 ${W} ${rows.height}`}
         role="img"
-        aria-label="12 улсын он дараалал, 1500–1911"
+        aria-label={t('chart.aria')}
         onMouseMove={onMove}
         onMouseLeave={() => { setHover(null); setTip(null); }}
       >
@@ -123,10 +126,10 @@ export default function EmpireChart({ year = null, onPick }) {
       )}
 
       <details className="chart-table">
-        <summary>Хүснэгтээр харах</summary>
+        <summary>{t('chart.table')}</summary>
         <table>
           <thead>
-            <tr><th>Улс</th><th>Он</th><th>Үе</th></tr>
+            <tr><th>{t('chart.thPolity')}</th><th>{t('chart.thYears')}</th><th>{t('chart.thPeriod')}</th></tr>
           </thead>
           <tbody>
             {regions.map((r) =>

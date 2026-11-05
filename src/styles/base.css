@@ -476,3 +476,116 @@ img, svg { display: block; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ============================================================
+   Хэл — сэлгүүр ба анхны сонголт
+   ============================================================ */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.lang-switch {
+  display: inline-flex;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.lang-switch button {
+  border: none;
+  background: transparent;
+  color: var(--ink-3);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  padding: 6px 9px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.lang-switch button + button { border-left: 1px solid var(--rule); }
+.lang-switch button:hover { color: var(--ink); background: var(--paper-2); }
+.lang-switch button.active { background: var(--ink); color: var(--paper); }
+
+.lang-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px var(--gutter);
+  overflow-y: auto;
+  animation: fade-in 0.2s var(--ease);
+}
+.lang-gate-inner { width: 100%; max-width: 620px; text-align: center; }
+.lang-gate-mark { display: inline-block; width: 28px; height: 28px; margin-bottom: 26px; }
+.lang-gate-mark::before { top: 8px; left: 6px; right: 6px; height: 3px; }
+.lang-gate-mark::after { top: 15px; left: 6px; right: 12px; height: 3px; }
+.lang-gate-title {
+  font-family: var(--display);
+  font-size: clamp(40px, 6vw, 64px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.lang-gate-title > span + span { color: var(--ink-2); }
+.lang-gate-sub {
+  margin-top: 14px;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 20px;
+  color: var(--ink-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lang-gate-ask { margin: 44px 0 16px; }
+.lang-gate-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lang-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 26px 18px 22px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.lang-option:hover { border-color: var(--ink); background: var(--paper-2); }
+.lang-option.suggested { border-color: var(--ink); }
+.lang-option:focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; }
+.lang-option-name { font-family: var(--display); font-size: 34px; font-weight: 600; line-height: 1; }
+.lang-option-note { font-family: var(--sans); font-size: 13px; color: var(--ink-3); }
+.lang-gate-foot {
+  margin-top: 28px;
+  font-family: var(--sans);
+  font-size: 12.5px;
+  color: var(--ink-3);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+@media (max-width: 760px) {
+  .lang-switch button { padding: 6px 7px; }
+  .lang-gate-options { grid-template-columns: 1fr; }
+}
+
+/* Англи гарчиг Монголоос урт тул нүүрний гарчгийг бага зэрэг жижигрүүлнэ. */
+html[lang='en'] .hero-title { font-size: clamp(58px, 7.4vw, 118px); }

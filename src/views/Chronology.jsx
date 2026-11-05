@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { events, regions, regionsById } from '../lib/data.js';
-import { CENTURY_LABEL, centuryOf } from '../lib/eras.js';
+import { centuryOf } from '../lib/eras.js';
+import { useI18n } from '../i18n/I18n.jsx';
 import { regionColor } from '../lib/palette.js';
 
 function norm(s) {
@@ -8,6 +8,8 @@ function norm(s) {
 }
 
 export default function Chronology({ query, regionFilter, onChange, onOpenEvent }) {
+  const { t, data } = useI18n();
+  const { events, regions, regionsById } = data;
   const q = norm(query);
 
   const filtered = useMemo(
@@ -22,7 +24,7 @@ export default function Chronology({ query, regionFilter, onChange, onOpenEvent 
             e.cards.some((c) => norm(c.body).includes(q))
           );
         }),
-    [q, regionFilter]
+    [events, q, regionFilter]
   );
 
   const groups = useMemo(() => {
@@ -42,16 +44,13 @@ export default function Chronology({ query, regionFilter, onChange, onOpenEvent 
       .map((r) => ({ ...r, count: counts[r.id] || 0 }))
       .filter((r) => r.count > 0)
       .sort((a, b) => b.count - a.count);
-  }, []);
+  }, [events, regions]);
 
   return (
     <div className="view chrono">
-      <p className="t-eyebrow">Бүх үйл явдал · 1500–1911</p>
-      <h1 className="chrono-title" style={{ marginTop: 14 }}>Он дараалал</h1>
-      <p className="chrono-lede">
-        Далан үйл явдал, зуун бүрээр. Мөр бүр таван хэсэгт уншлага руу нээгдэнэ — уг гарал, үйл
-        явдал, үр дагавар, яагаад чухал вэ, урт өв.
-      </p>
+      <p className="t-eyebrow">{t('chrono.eyebrow')}</p>
+      <h1 className="chrono-title" style={{ marginTop: 14 }}>{t('chrono.title')}</h1>
+      <p className="chrono-lede">{t('chrono.lede')}</p>
 
       <div className="chrono-toolbar">
         <label className="chrono-search">
@@ -62,24 +61,24 @@ export default function Chronology({ query, regionFilter, onChange, onOpenEvent 
           <input
             value={query}
             onChange={(e) => onChange({ query: e.target.value })}
-            placeholder="Нэр, он, эсвэл бичвэрээс хайх…"
-            aria-label="Үйл явдал хайх"
+            placeholder={t('chrono.placeholder')}
+            aria-label={t('chrono.searchAria')}
             spellCheck="false"
           />
           {query && (
-            <button type="button" className="clear" onClick={() => onChange({ query: '' })} aria-label="Цэвэрлэх">×</button>
+            <button type="button" className="clear" onClick={() => onChange({ query: '' })} aria-label={t('chrono.clear')}>×</button>
           )}
         </label>
         <span className="chrono-count" aria-live="polite">{filtered.length} / {events.length}</span>
       </div>
 
-      <div className="chips" role="group" aria-label="Улсаар шүүх">
+      <div className="chips" role="group" aria-label={t('chrono.filterAria')}>
         <button
           type="button"
           className={`chip ${!regionFilter ? 'active' : ''}`}
           onClick={() => onChange({ regionFilter: null })}
         >
-          Бүгд <span className="chip-n">{events.length}</span>
+          {t('chrono.all')} <span className="chip-n">{events.length}</span>
         </button>
         {regionCounts.map((r) => (
           <button
@@ -95,14 +94,14 @@ export default function Chronology({ query, regionFilter, onChange, onOpenEvent 
       </div>
 
       {groups.length === 0 && (
-        <p className="chrono-empty">Илэрц олдсонгүй. Өөр түлхүүр үг оролдоно уу.</p>
+        <p className="chrono-empty">{t('chrono.empty')}</p>
       )}
 
       {groups.map(([century, list]) => (
         <section key={century} className="century">
           <h2 className="century-label">
-            {CENTURY_LABEL[century] ?? century}
-            <span className="century-n">{list.length} үйл явдал</span>
+            {t(`century.${century}`)}
+            <span className="century-n">{t('chrono.nEvents', list.length)}</span>
           </h2>
           <ul className="ev-rows">
             {list.map((e) => (

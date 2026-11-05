@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ERAS, eraForYear } from '../lib/eras.js';
 import { useSize } from '../lib/useSize.js';
+import { useI18n } from '../i18n/I18n.jsx';
 
 const YEARS_PER_SEC = 24;
 const TICKS = [1500, 1550, 1600, 1650, 1700, 1750, 1800, 1850, 1900];
@@ -8,6 +9,7 @@ const TICKS = [1500, 1550, 1600, 1650, 1700, 1750, 1800, 1850, 1900];
 export default function Timeline({
   min, max, value, onChange, events, activeEventId, onEventClick, playing, onTogglePlay,
 }) {
+  const { t } = useI18n();
   const { ref: trackRef, width: tw } = useSize();
   const [hoverEv, setHoverEv] = useState(null);
   const rafRef = useRef(null);
@@ -98,8 +100,8 @@ export default function Timeline({
             if (!playing && value >= max) onChange(min);
             onTogglePlay(!playing);
           }}
-          aria-label={playing ? 'Түр зогсоох' : 'Он цагийг тоглуулах'}
-          title={playing ? 'Түр зогсоох (Зай)' : 'Тоглуулах (Зай)'}
+          aria-label={t(playing ? 'tl.pause' : 'tl.play')}
+          title={t(playing ? 'tl.pauseTitle' : 'tl.playTitle')}
         >
           {playing ? (
             <svg viewBox="0 0 14 14" aria-hidden="true">
@@ -115,7 +117,7 @@ export default function Timeline({
 
         <div className="tl-year">
           <span className="tl-year-num" aria-live="off">{Math.round(value)}</span>
-          {era && <span className="tl-era">{era.label}</span>}
+          {era && <span className="tl-era">{t(`era.${era.from}`)}</span>}
         </div>
 
         <div className="tl-jumps">
@@ -124,7 +126,7 @@ export default function Timeline({
             className="tl-jump"
             disabled={!prev}
             onClick={() => prev && (onTogglePlay(false), onChange(prev.year))}
-            title={prev ? `${prev.year}: ${prev.title}` : 'Өмнөх үйл явдал байхгүй'}
+            title={prev ? `${prev.year}: ${prev.title}` : t('tl.noPrev')}
           >
             ← {prev ? prev.year : '—'}
           </button>
@@ -133,7 +135,7 @@ export default function Timeline({
             className="tl-jump"
             disabled={!next}
             onClick={() => next && (onTogglePlay(false), onChange(next.year))}
-            title={next ? `${next.year}: ${next.title}` : 'Дараагийн үйл явдал байхгүй'}
+            title={next ? `${next.year}: ${next.title}` : t('tl.noNext')}
           >
             {next ? next.year : '—'} <span className="t">{next?.title}</span> →
           </button>
@@ -145,11 +147,11 @@ export default function Timeline({
         className="tl-track"
         role="slider"
         tabIndex={0}
-        aria-label="Он сонгох"
+        aria-label={t('tl.slider')}
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={Math.round(value)}
-        aria-valuetext={`${Math.round(value)} он${era ? ` — ${era.label}` : ''}`}
+        aria-valuetext={t('tl.value', Math.round(value), era ? t(`era.${era.from}`) : '')}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -162,12 +164,13 @@ export default function Timeline({
               const x0 = x(e.from);
               const x1 = x(e.to + 1);
               const active = era?.from === e.from;
-              const fits = x1 - x0 > e.short.length * 7 + 8;
+              const short = t(`era.short.${e.from}`);
+              const fits = x1 - x0 > short.length * 7 + 8;
               return (
                 <g key={e.from}>
                   <rect className={`tl-era-band ${active ? 'active' : ''}`} x={x0 + 1} y={4} width={Math.max(0, x1 - x0 - 2)} height={4} rx={1} />
                   {fits && (
-                    <text className={`tl-era-label ${active ? 'active' : ''}`} x={x0 + 4} y={18}>{e.short}</text>
+                    <text className={`tl-era-label ${active ? 'active' : ''}`} x={x0 + 4} y={18}>{short}</text>
                   )}
                 </g>
               );

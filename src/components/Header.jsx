@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { href } from '../lib/router.js';
+import { useI18n, LangSwitch } from '../i18n/I18n.jsx';
 
 const NAV = [
-  ['atlas', 'Атлас', href.atlas],
-  ['story', 'Өгүүлэмж', () => '#/story'],
-  ['events', 'Он дараалал', () => href.events()],
-  ['about', 'Тухай', href.about],
+  ['atlas', 'nav.atlas', (year) => href.atlas(year)],
+  ['story', 'nav.story', () => '#/story'],
+  ['events', 'nav.events', () => href.events()],
+  ['about', 'nav.about', () => href.about()],
 ];
 
 export default function Header({ view, year, onSearch }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   useEffect(() => { setOpen(false); }, [view]);
 
@@ -16,31 +18,33 @@ export default function Header({ view, year, onSearch }) {
     <header className="site-header">
       <a className="brand" href="#/">
         <span className="brand-mark" aria-hidden="true" />
-        <span className="brand-name">Талын Шастир</span>
+        <span className="brand-name">{t('brand')}</span>
         <span className="brand-years">1500–1911</span>
       </a>
 
-      <nav className={`site-nav ${open ? 'open' : ''}`} aria-label="Үндсэн цэс">
-        {NAV.map(([id, label, to]) => (
-          <a key={id} href={id === 'atlas' ? to(year) : to()} aria-current={view === id ? 'page' : undefined}>
-            {label}
+      <nav className={`site-nav ${open ? 'open' : ''}`} aria-label={t('nav.aria')}>
+        {NAV.map(([id, key, to]) => (
+          <a key={id} href={to(year)} aria-current={view === id ? 'page' : undefined}>
+            {t(key)}
           </a>
         ))}
       </nav>
 
-      <button type="button" className="header-search" onClick={onSearch} aria-label="Хайх">
+      <button type="button" className="header-search" onClick={onSearch} aria-label={t('search.label')}>
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.6" />
           <path d="M11 11l4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
-        <span className="header-search-label">Хайх</span>
+        <span className="header-search-label">{t('search.label')}</span>
         <kbd>⌘K</kbd>
       </button>
+
+      <LangSwitch />
 
       <button
         type="button"
         className="nav-toggle"
-        aria-label="Цэс"
+        aria-label={t('nav.menu')}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >

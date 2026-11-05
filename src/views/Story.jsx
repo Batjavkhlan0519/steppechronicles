@@ -1,23 +1,19 @@
 import { useEffect, useMemo, useRef } from 'react';
 import AtlasMap from '../components/AtlasMap.jsx';
 import TourList from '../components/TourList.jsx';
-import { activeRegionsFor, visibleEventsFor, tours, toursById, ROMAN } from '../lib/data.js';
+import { ROMAN } from '../lib/data.js';
+import { useI18n } from '../i18n/I18n.jsx';
 import { href } from '../lib/router.js';
 
 /** Өгүүлэмж сонгох хуудас. */
 export function Tours() {
+  const { t } = useI18n();
   return (
     <div className="view tours-view">
       <div className="container">
         <div className="section-head">
-          <h2 className="section-title">Өгүүлэмж</h2>
-          <div className="section-intro">
-            <p>
-              Таван хэлхээс — Их Хааны суудал хэрхэн эзэнгүй үлдсэн, сүүлчийн нүүдэлчин эзэнт гүрэн
-              хэрхэн арчигдсан, Халх яагаад бууж өгсөн, шашин хэрхэн улс төрийн зэвсэг болсон, 1911
-              он яагаад гэнэтийн зүйл биш байсан тухай. Гүйлгэх тусам газрын зураг таныг дагана.
-            </p>
-          </div>
+          <h1 className="section-title">{t('tours.title')}</h1>
+          <div className="section-intro"><p>{t('tours.intro')}</p></div>
         </div>
         <TourList />
       </div>
@@ -27,6 +23,8 @@ export function Tours() {
 
 /** Гүйлгэх тусам газрын зураг он, газар руу нисдэг өгүүлэмж. */
 export default function Story({ tourId, step, onStep, onOpenEvent }) {
+  const { t, data } = useI18n();
+  const { tours, toursById } = data;
   const tour = toursById[tourId];
   const colRef = useRef(null);
   const stepRefs = useRef([]);
@@ -34,10 +32,10 @@ export default function Story({ tourId, step, onStep, onOpenEvent }) {
 
   const current = tour?.steps[Math.min(step, (tour?.steps.length ?? 1) - 1)] ?? null;
   const year = current?.year ?? 1691;
-  const regions = useMemo(() => activeRegionsFor(year), [year]);
-  const events = useMemo(() => visibleEventsFor(year, 8), [year]);
+  const regions = useMemo(() => data.activeRegionsFor(year), [data, year]);
+  const events = useMemo(() => data.visibleEventsFor(year, 8), [data, year]);
 
-  const idx = tours.findIndex((t) => t.id === tourId);
+  const idx = tours.findIndex((x) => x.id === tourId);
   const nextTour = tours[(idx + 1) % tours.length];
 
   // Хуудас нээгдэхэд хаяг дээрх алхам руу гүйлгэнэ.
@@ -113,8 +111,8 @@ export default function Story({ tourId, step, onStep, onOpenEvent }) {
 
       <div className="story-col" ref={colRef}>
         <header className="story-head">
-          <a className="link-arrow story-back" href="#/story">← Бүх өгүүлэмж</a>
-          <p className="t-eyebrow">Өгүүлэмж {ROMAN[idx]} · {tour.range}</p>
+          <a className="link-arrow story-back" href="#/story">{t('story.back')}</a>
+          <p className="t-eyebrow">{t('story.eyebrow', ROMAN[idx], tour.range)}</p>
           <h1 className="story-title">{tour.title}</h1>
           <p className="story-sub">{tour.subtitle}</p>
           <p className="story-summary">{tour.summary}</p>
@@ -132,21 +130,21 @@ export default function Story({ tourId, step, onStep, onOpenEvent }) {
             <h2 className="step-title">{s.title}</h2>
             <p className="step-body">{s.body}</p>
             <button type="button" className="link-arrow step-link" onClick={() => onOpenEvent(s.eventId)}>
-              Энэ үйл явдлыг бүтнээр унших →
+              {t('story.readFull')}
             </button>
           </section>
         ))}
 
         <footer className="story-end">
-          <h3>Дараагийн өгүүлэмж</h3>
+          <h3>{t('story.next')}</h3>
           <a className="next-card" href={href.story(nextTour.id)}>
             <span className="tour-range">{ROMAN[(idx + 1) % tours.length]} · {nextTour.range}</span>
             <span className="tour-title">{nextTour.title}</span>
             <span className="tour-sub">{nextTour.subtitle}</span>
           </a>
           <div className="story-end-actions">
-            <a className="btn quiet" href="#/story">Бүх өгүүлэмж</a>
-            <a className="btn quiet" href={href.atlas(year, current?.regionId)}>Энэ оныг атлас дээр судлах</a>
+            <a className="btn quiet" href="#/story">{t('story.all')}</a>
+            <a className="btn quiet" href={href.atlas(year, current?.regionId)}>{t('story.explore')}</a>
           </div>
         </footer>
       </div>
