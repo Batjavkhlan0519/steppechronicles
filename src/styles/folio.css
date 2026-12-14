@@ -5,7 +5,7 @@
   position: fixed;
   inset: 0;
   z-index: 150;
-  background: rgba(29, 26, 22, 0.5);
+  background: var(--scrim);
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -126,7 +126,7 @@
   border: 1px solid currentColor;
   margin-top: 1px;
 }
-.verify-badge.yes { color: #2e6b3a; }
+.verify-badge.yes { color: var(--good); }
 .verify-badge.no { color: var(--ink-3); }
 
 .folio-foot {

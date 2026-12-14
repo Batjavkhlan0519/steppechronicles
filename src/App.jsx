@@ -10,7 +10,7 @@ import Chronology from './views/Chronology.jsx';
 import About from './views/About.jsx';
 import { parseHash, pushHash, replaceHash } from './lib/router.js';
 import { YEAR_MIN, YEAR_MAX } from './lib/data.js';
-import { I18nProvider, LanguageGate, useI18n } from './i18n/I18n.jsx';
+import { I18nProvider, useI18n } from './i18n/I18n.jsx';
 
 const RANGE = { yearMin: YEAR_MIN, yearMax: YEAR_MAX };
 
@@ -18,7 +18,6 @@ export default function App() {
   return (
     <I18nProvider>
       <Shell />
-      <LanguageGate />
     </I18nProvider>
   );
 }

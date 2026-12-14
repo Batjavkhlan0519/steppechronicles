@@ -15,7 +15,7 @@
   --ink: #1d1a16;
   --ink-2: #48423a;
   --ink-3: #7a7365;
-  --ink-4: #a89f8e;
+  --ink-4: #857c6b;
 
   --rule: rgba(29, 26, 22, 0.14);
   --rule-strong: rgba(29, 26, 22, 0.32);
@@ -31,6 +31,13 @@
   --land: #f1ebde;
   --coast: #8b8474;
   --graticule: rgba(29, 26, 22, 0.09);
+  --place-water: #5f7472;
+  --place-range: #7d7666;
+  --place-land: #857c68;
+  --cool-wash: #dfe6e2;
+  --cool-ink: #3a5a4a;
+  --good: #2e6b3a;
+  --scrim: rgba(29, 26, 22, 0.5);
 
   --shadow-sheet: 0 1px 2px rgba(29, 26, 22, 0.08), 0 12px 40px rgba(29, 26, 22, 0.18);
   --shadow-soft: 0 1px 1px rgba(29, 26, 22, 0.06), 0 6px 20px rgba(29, 26, 22, 0.1);
@@ -371,7 +378,7 @@ img, svg { display: block; }
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(29, 26, 22, 0.42);
+  background: var(--scrim);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -514,78 +521,107 @@ img, svg { display: block; }
 .lang-switch button:hover { color: var(--ink); background: var(--paper-2); }
 .lang-switch button.active { background: var(--ink); color: var(--paper); }
 
-.lang-gate {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  background: var(--paper);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px var(--gutter);
-  overflow-y: auto;
-  animation: fade-in 0.2s var(--ease);
-}
-.lang-gate-inner { width: 100%; max-width: 620px; text-align: center; }
-.lang-gate-mark { display: inline-block; width: 28px; height: 28px; margin-bottom: 26px; }
-.lang-gate-mark::before { top: 8px; left: 6px; right: 6px; height: 3px; }
-.lang-gate-mark::after { top: 15px; left: 6px; right: 12px; height: 3px; }
-.lang-gate-title {
-  font-family: var(--display);
-  font-size: clamp(40px, 6vw, 64px);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -0.015em;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-.lang-gate-title > span + span { color: var(--ink-2); }
-.lang-gate-sub {
-  margin-top: 14px;
-  font-family: var(--display);
-  font-style: italic;
-  font-size: 20px;
-  color: var(--ink-2);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.lang-gate-ask { margin: 44px 0 16px; }
-.lang-gate-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.lang-option {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 26px 18px 22px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 3px;
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-}
-.lang-option:hover { border-color: var(--ink); background: var(--paper-2); }
-.lang-option.suggested { border-color: var(--ink); }
-.lang-option:focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; }
-.lang-option-name { font-family: var(--display); font-size: 34px; font-weight: 600; line-height: 1; }
-.lang-option-note { font-family: var(--sans); font-size: 13px; color: var(--ink-3); }
-.lang-gate-foot {
-  margin-top: 28px;
-  font-family: var(--sans);
-  font-size: 12.5px;
-  color: var(--ink-3);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
 @media (max-width: 760px) {
   .lang-switch button { padding: 6px 7px; }
-  .lang-gate-options { grid-template-columns: 1fr; }
 }
 
 /* Англи гарчиг Монголоос урт тул нүүрний гарчгийг бага зэрэг жижигрүүлнэ. */
 html[lang='en'] .hero-title { font-size: clamp(58px, 7.4vw, 118px); }
+
+/* ============================================================
+   Өнгөний загвар — Цаас (үндсэн), Шохой, Шөнө
+   ============================================================ */
+html[data-theme='chalk'] {
+  --paper: #f8f8f6;
+  --paper-2: #efefec;
+  --paper-3: #e4e4e0;
+  --paper-deep: #d6d6d1;
+  --ink: #17191c;
+  --ink-2: #3d4248;
+  --ink-3: #686e75;
+  --ink-4: #7d838a;
+  --rule: rgba(23, 25, 28, 0.13);
+  --rule-strong: rgba(23, 25, 28, 0.3);
+  --seal: #b42a1c;
+  --seal-deep: #8c1f14;
+  --seal-wash: rgba(180, 42, 28, 0.09);
+  --on-seal: #ffffff;
+  --sea: #dde4ea;
+  --land: #f6f6f3;
+  --coast: #858b91;
+  --graticule: rgba(23, 25, 28, 0.08);
+  --place-water: #4f6879;
+  --place-range: #6e747a;
+  --place-land: #777d84;
+  --cool-wash: #e0e8ee;
+  --cool-ink: #2f5068;
+  --scrim: rgba(23, 25, 28, 0.45);
+}
+
+html[data-theme='night'] {
+  color-scheme: dark;
+  --paper: #14161a;
+  --paper-2: #1c1f24;
+  --paper-3: #262a30;
+  --paper-deep: #343940;
+  --ink: #ece7dc;
+  --ink-2: #c3bdb1;
+  --ink-3: #958f84;
+  --ink-4: #7f7a70;
+  --rule: rgba(236, 231, 220, 0.12);
+  --rule-strong: rgba(236, 231, 220, 0.28);
+  --seal: #e0583f;
+  --seal-deep: #f07a61;
+  --seal-wash: rgba(224, 88, 63, 0.16);
+  --on-seal: #14161a;
+  --sea: #0e1216;
+  --land: #22252b;
+  --coast: #535860;
+  --graticule: rgba(236, 231, 220, 0.06);
+  --place-water: #7d97a3;
+  --place-range: #8f8a80;
+  --place-land: #8a857b;
+  --cool-wash: #1f3330;
+  --cool-ink: #9fd0bd;
+  --good: #7fc28e;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --shadow-sheet: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 40px rgba(0, 0, 0, 0.55);
+  --shadow-soft: 0 1px 1px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+html[data-theme='night'] .region-fill { fill-opacity: 0.36; }
+html[data-theme='night'] .region.selected .region-fill { fill-opacity: 0.55; }
+
+html { transition: background-color 0.2s; }
+
+/* — Сэлгүүр — */
+.prefs { display: inline-flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.theme-switch {
+  display: inline-flex;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.theme-switch button {
+  width: 30px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+.theme-switch button + button { border-left: 1px solid var(--rule); }
+.theme-switch button:hover { background: var(--paper-2); }
+.theme-switch .dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid var(--rule-strong);
+}
+.theme-switch button.active { background: var(--paper-3); }
+.theme-switch button.active .dot { outline: 2px solid var(--seal); outline-offset: 1px; }
+@media (max-width: 760px) {
+  .theme-switch button { width: 26px; }
+}

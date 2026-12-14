@@ -58,7 +58,7 @@ export default function AtlasMap({
   ariaLabel,
   children,
 }) {
-  const { t, lang } = useI18n();
+  const { t, lang, dark } = useI18n();
   const { ref: frameRef, width, height } = useSize();
   const svgRef = useRef(null);
   const zoomRef = useRef(null);
@@ -221,8 +221,8 @@ export default function AtlasMap({
     all.select('path.region-hatch')
       .attr('d', (d) => (d.subordinate ? path(d.feat) : null))
       .attr('fill', (d) => `url(#hatch-${d.id})`);
-    all.select('path.region-edge').attr('d', (d) => path(d.feat)).attr('stroke', (d) => regionInk(d.id));
-  }, [layered, selectedId, highlightIds, path, interactive, ready]);
+    all.select('path.region-edge').attr('d', (d) => path(d.feat)).attr('stroke', (d) => regionInk(d.id, dark));
+  }, [layered, selectedId, highlightIds, path, interactive, ready, dark]);
 
   /* ---------- Улсын нэр ---------- */
   useEffect(() => {
@@ -255,12 +255,12 @@ export default function AtlasMap({
     labAll
       .classed('dim', dimFor)
       .classed('off', off)
-      .attr('fill', (d) => regionInk(d.id))
+      .attr('fill', (d) => regionInk(d.id, dark))
       .text((d) => shortLabel(d.epoch.label));
     withMotion(labAll, motionMs(600))
       .attr('x', (d) => labelXY(d)[0])
       .attr('y', (d) => labelXY(d)[1]);
-  }, [layered, events, selectedId, highlightIds, projection, ready, interactive, w, h]);
+  }, [layered, events, selectedId, highlightIds, projection, ready, interactive, w, h, dark]);
 
   /* ---------- Үйл явдлын тэмдэг ---------- */
   useEffect(() => {

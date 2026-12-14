@@ -88,7 +88,7 @@
   font-family: var(--display);
   font-style: italic;
   font-weight: 500;
-  fill: #5f7472;
+  fill: var(--place-water);
   stroke: var(--sea);
 }
 .place.sea { font-size: calc(14px * var(--ls, 1) / var(--k)); letter-spacing: 0.06em; }
@@ -99,7 +99,7 @@
   font-weight: 500;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  fill: #8b8474;
+  fill: var(--place-range);
 }
 .place.land {
   font-family: var(--display);
@@ -107,7 +107,7 @@
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  fill: #9b937f;
+  fill: var(--place-land);
 }
 
 /* — Нарийн дэлгэц — */
@@ -477,7 +477,7 @@
   color: var(--ink-2);
 }
 .rel-type.hot { background: var(--seal-wash); color: var(--seal-deep); }
-.rel-type.cool { background: #dfe6e2; color: #3a5a4a; }
+.rel-type.cool { background: var(--cool-wash); color: var(--cool-ink); }
 .rel-years { font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-left: auto; }
 .rel-parties { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 6px; }
 .rel-title { font-family: var(--serif); font-weight: 600; font-size: 15px; line-height: 1.35; }

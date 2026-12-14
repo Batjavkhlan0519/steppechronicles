@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { href } from '../lib/router.js';
-import { useI18n, LangSwitch } from '../i18n/I18n.jsx';
+import { useI18n, LangSwitch, ThemeSwitch } from '../i18n/I18n.jsx';
 
 const NAV = [
   ['atlas', 'nav.atlas', (year) => href.atlas(year)],
@@ -39,7 +39,10 @@ export default function Header({ view, year, onSearch }) {
         <kbd>⌘K</kbd>
       </button>
 
-      <LangSwitch />
+      <div className="prefs">
+        <ThemeSwitch />
+        <LangSwitch />
+      </div>
 
       <button
         type="button"

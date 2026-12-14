@@ -34,13 +34,14 @@ export function regionColor(id) {
 
 const inkCache = new Map();
 
-/** Цаасан дээр бичээс, хүрээнд ашиглах бараан хувилбар. */
-export function regionInk(id) {
-  if (!inkCache.has(id)) {
+/** Бичээс, хүрээнд ашиглах хувилбар — цайвар дэвсгэрт бараан, шөнийн загварт цайвар. */
+export function regionInk(id, dark = false) {
+  const key = `${id}:${dark ? 1 : 0}`;
+  if (!inkCache.has(key)) {
     const c = d3color(regionColor(id));
-    inkCache.set(id, c ? c.darker(0.9).formatHex() : FALLBACK);
+    inkCache.set(key, c ? (dark ? c.brighter(0.9) : c.darker(0.9)).formatHex() : FALLBACK);
   }
-  return inkCache.get(id);
+  return inkCache.get(key);
 }
 
 /** Цайвар өнгөн дээр бараан бичвэр хэрэгтэй эсэх. */

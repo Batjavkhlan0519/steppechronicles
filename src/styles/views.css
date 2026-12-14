@@ -411,7 +411,7 @@
   .atlas-stage { height: calc(100vh - var(--header-h) - 40px); }
   .atlas .drawer { border-left: none; border-top: 1px solid var(--rule); max-height: 60vh; }
   .story { grid-template-columns: 1fr; }
-  .story-map { height: 46vh; z-index: 3; box-shadow: 0 8px 24px rgba(29, 26, 22, 0.14); }
+  .story-map { height: 46vh; z-index: 3; box-shadow: var(--shadow-soft); }
   .story-col { border-left: none; }
   .story-head { padding-top: 32px; }
   .step { min-height: 60vh; }

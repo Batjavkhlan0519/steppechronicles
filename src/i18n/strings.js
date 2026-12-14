@@ -24,6 +24,10 @@ const mn = {
   'nav.menu': 'Цэс',
   'search.label': 'Хайх',
   'lang.switch': 'Хэл солих — Change language',
+  'theme.switch': 'Өнгөний загвар',
+  'theme.paper': 'Цаас',
+  'theme.chalk': 'Шохой',
+  'theme.night': 'Шөнө',
 
   'foot.note':
     'Дотоод Азийн дөрвөн зууны интерактив атлас. Бүх огноо, тоо баримт эрдэм шинжилгээний эх сурвалжаар шалгагдсан; зөвхөн баталгаажсан эх сурвалжийн эшлэлийг үлдээсэн.',
@@ -70,7 +74,7 @@ const mn = {
   'home.ctaStory': 'Өгүүлэмж унших',
   'home.ctaAtlas': 'Атлас нээх',
   'home.otherLang':
-    'Steppe Chronicles is an interactive historical atlas of Inner Asia from the last Great Khan to Mongolia’s 1911 declaration of independence. To read it in English, switch to EN at the top of the page.',
+    'Steppe Chronicles is an interactive historical atlas of Inner Asia from the last Great Khan to Mongolia’s 1911 declaration of independence. To read it in English, choose EN at the top of the page.',
   'home.mapAria': (y) => `${y} оны Евразийн газрын зураг — дарж атлас нээнэ`,
   'home.openYear': 'Энэ онд атлас нээх →',
   'home.statsAria': 'Атласын хамрах хүрээ',
@@ -198,6 +202,10 @@ const en = {
   'nav.menu': 'Menu',
   'search.label': 'Search',
   'lang.switch': 'Change language — Хэл солих',
+  'theme.switch': 'Colour theme',
+  'theme.paper': 'Paper',
+  'theme.chalk': 'Chalk',
+  'theme.night': 'Night',
 
   'foot.note':
     'An interactive atlas of four centuries of Inner Asian history. Every date and figure was checked against scholarly sources; only quotations from verifiable sources were kept.',
