@@ -73,6 +73,22 @@ function Shell() {
     setRoute((r) => ({ ...r, ...partial }));
   }, []);
 
+  /* ---------- Дотоод холбоос ----------
+     "#/..." холбоосыг апп өөрөө боловсруулна. srcdoc iframe-д (claude.ai-ийн
+     урьдчилан харах цонх) хэш холбоос эцэг хуудасны хаягаар тайлагдаж,
+     фреймийг өөр хуудас руу шилжүүлдэг тул хөтчийн навигацид найдахгүй. */
+  useEffect(() => {
+    const onClick = (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest?.('a[href^="#/"]');
+      if (!a || a.target === '_blank') return;
+      e.preventDefault();
+      navigate({ ...parseHash(a.getAttribute('href'), RANGE) });
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, [navigate]);
+
   /* ---------- Дэлхийн товчлуур ---------- */
   useEffect(() => {
     const onKey = (e) => {

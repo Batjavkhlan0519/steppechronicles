@@ -90,9 +90,9 @@ export default function AtlasMap({
 
   const regions = useStable(
     regionsIn,
-    regionsIn.map((r) => `${r.id}:${r.epoch.from}:${r.subordinate ? 1 : 0}`).join('|')
+    regionsIn.map((r) => `${r.id}:${r.epoch.from}:${r.subordinate ? 1 : 0}:${r.epoch.label}`).join('|')
   );
-  const events = useStable(eventsIn, eventsIn.map((e) => e.id).join(','));
+  const events = useStable(eventsIn, eventsIn.map((e) => `${e.id}:${e.title}`).join('|'));
 
   const w = Math.max(1, Math.round(width));
   const h = Math.max(1, Math.round(height));

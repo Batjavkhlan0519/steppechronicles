@@ -75,18 +75,28 @@ export function buildHash(s) {
   return qs ? `${path}?${qs}` : path;
 }
 
+/**
+ * Хаягийг шинэчлэх нь заавал биш. Хамгаалагдсан орчинд (жишээ нь srcdoc
+ * iframe, claude.ai-ийн урьдчилан харах цонх) history API нь SecurityError
+ * шиддэг — тэр үед хаяг шинэчлэлгүйгээр сайт хэвийн ажилласаар байна.
+ */
+function writeHistory(method, next) {
+  try {
+    if (window.location.hash === next) return;
+    window.history[method](null, '', next);
+  } catch {
+    /* хаяг шинэчлэх боломжгүй орчин */
+  }
+}
+
 /** Түүхэнд шинэ бичлэг үүсгэлгүйгээр хаягийг шинэчилнэ (гүйлгэх бүрд бичихээс сэргийлнэ). */
 export function replaceHash(state) {
-  const next = buildHash(state);
-  if (window.location.hash === next) return;
-  window.history.replaceState(null, '', next);
+  writeHistory('replaceState', buildHash(state));
 }
 
 /** Түүхэнд бичлэг үүсгэнэ — хуудас солих, өгүүлэмж эхлүүлэх зэрэг чухал шилжилтэд. */
 export function pushHash(state) {
-  const next = buildHash(state);
-  if (window.location.hash === next) return;
-  window.history.pushState(null, '', next);
+  writeHistory('pushState', buildHash(state));
 }
 
 /** Нүүр хуудасны холбоосуудад ашиглах хаяг. */
