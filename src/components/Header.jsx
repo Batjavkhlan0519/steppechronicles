@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { href } from '../lib/router.js';
 import { useI18n, LangSwitch, ThemeSwitch } from '../i18n/I18n.jsx';
+import SealMark from './SealMark.jsx';
 
 const NAV = [
   ['atlas', 'nav.atlas', (year) => href.atlas(year)],
@@ -17,7 +18,7 @@ export default function Header({ view, year, onSearch }) {
   return (
     <header className="site-header">
       <a className="brand" href="#/">
-        <span className="brand-mark" aria-hidden="true" />
+        <SealMark className="brand-mark" />
         <span className="brand-name">{t('brand')}</span>
         <span className="brand-years">1500–1911</span>
       </a>

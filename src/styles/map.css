@@ -229,12 +229,12 @@
   overflow-y: auto;
 }
 .map-legend-title {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  padding: 2px 8px 6px;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--ink);
+  padding: 0 8px 6px;
 }
 .legend-item {
   display: flex;
@@ -443,12 +443,12 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  padding-bottom: 10px;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 18px;
+  color: var(--ink-2);
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--rule);
   margin-bottom: 6px;
 }
@@ -559,3 +559,21 @@
 .city.tier-1 text { font-weight: 600; fill: var(--ink); font-size: calc(11.5px * var(--ls, 1) / var(--k)); }
 .place.collide, .city.collide { opacity: 0; }
 .atlas-map.dense .city text { font-size: calc(9.5px / var(--k)); }
+
+/* — Газрын гадарга — */
+.terrain { pointer-events: none; }
+.plateau { fill: var(--plateau); }
+.desert { opacity: 0.9; }
+.stipple-dot { fill: var(--desert-dot); }
+.relief {
+  fill: none;
+  stroke: var(--relief);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hachure {
+  fill: none;
+  stroke: var(--ridge);
+  stroke-width: 0.75px;
+  stroke-linecap: round;
+}
