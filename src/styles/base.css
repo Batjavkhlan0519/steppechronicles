@@ -31,6 +31,7 @@
   --land: #f1ebde;
   --coast: #8b8474;
   --graticule: rgba(29, 26, 22, 0.09);
+  --river: #8fa9b0;
   --place-water: #5f7472;
   --place-range: #7d7666;
   --place-land: #857c68;
@@ -550,6 +551,7 @@ html[data-theme='chalk'] {
   --land: #f6f6f3;
   --coast: #858b91;
   --graticule: rgba(23, 25, 28, 0.08);
+  --river: #92aec2;
   --place-water: #4f6879;
   --place-range: #6e747a;
   --place-land: #777d84;
@@ -578,6 +580,7 @@ html[data-theme='night'] {
   --land: #22252b;
   --coast: #535860;
   --graticule: rgba(236, 231, 220, 0.06);
+  --river: #3e5866;
   --place-water: #7d97a3;
   --place-range: #8f8a80;
   --place-land: #8a857b;
@@ -622,6 +625,41 @@ html { transition: background-color 0.2s; }
 }
 .theme-switch button.active { background: var(--paper-3); }
 .theme-switch button.active .dot { outline: 2px solid var(--seal); outline-offset: 1px; }
+.theme-cycle { display: none; }
 @media (max-width: 760px) {
-  .theme-switch button { width: 26px; }
+  .theme-switch { display: none; }
+  .theme-cycle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 30px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 3px;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+  }
+  .theme-cycle .dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--rule-strong); }
+  .prefs { gap: 6px; }
+}
+
+/* Жижиг утсанд толгойг багтаана. */
+@media (max-width: 480px) {
+  .site-header { gap: 6px; }
+  .brand { gap: 7px; }
+  .brand-name { font-size: 19px; }
+  .header-search { padding: 6px 8px; }
+  .lang-switch button { padding: 6px 6px; font-size: 11px; }
+  .theme-cycle { width: 30px; }
+  .nav-toggle { width: 32px; height: 32px; margin-left: 0; }
+  .prefs { margin-left: auto; }
+}
+@media (max-width: 370px) {
+  .brand-name { font-size: 17px; }
+}
+@media (max-width: 340px) {
+  .brand-mark { display: none; }
+  .brand-name { font-size: 16px; }
+  .lang-switch button { padding: 6px 4px; }
 }

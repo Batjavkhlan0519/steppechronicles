@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import * as d3 from 'd3';
 import { makeProjection, polygonFeature, arcFeature, fullExtent } from '../lib/geo.js';
 import { useBasemap } from '../lib/useBasemap.js';
@@ -34,6 +34,22 @@ function useStable(list, signature) {
   return ref.current.list;
 }
 
+/** Нээлттэй шугамын Чайкины зөөлрүүлэлт — төгсгөлийн цэгүүд хэвээр. */
+function smoothLine(points, iterations = 3) {
+  let pts = points;
+  for (let it = 0; it < iterations; it += 1) {
+    const out = [pts[0]];
+    for (let i = 0; i < pts.length - 1; i += 1) {
+      const [x0, y0] = pts[i];
+      const [x1, y1] = pts[i + 1];
+      out.push([0.75 * x0 + 0.25 * x1, 0.75 * y0 + 0.25 * y1], [0.25 * x0 + 0.75 * x1, 0.25 * y0 + 0.75 * y1]);
+    }
+    out.push(pts[pts.length - 1]);
+    pts = out;
+  }
+  return pts;
+}
+
 // Жижиг нуурын нэр зөвхөн ойртуулахад гарна.
 const SMALL_LAKES = new Set(['Хөх нуур', 'Иссык-Куль', 'Хөвсгөл', 'Увс', 'Зайсан']);
 
@@ -62,6 +78,7 @@ export default function AtlasMap({
   const { ref: frameRef, width, height } = useSize();
   const svgRef = useRef(null);
   const zoomRef = useRef(null);
+  const clipId = `land-${useId().replace(/:/g, '')}`;
   const land = useBasemap();
   const [k, setK] = useState(1);
   const [tip, setTip] = useState(null);
@@ -93,6 +110,26 @@ export default function AtlasMap({
   const lakePaths = useMemo(
     () => places.lakes.map((l) => ({ name: lang === 'mn' ? l.name : l.en ?? l.name, d: path(polygonFeature(l.polygon)) })),
     [path, lang]
+  );
+  const riverPaths = useMemo(
+    () =>
+      (places.rivers ?? []).map((r) => ({
+        name: lang === 'mn' ? r.name : r.en ?? r.name,
+        d: path({ type: 'LineString', coordinates: smoothLine(r.line) }),
+      })),
+    [path, lang]
+  );
+  const cities = useMemo(
+    () =>
+      (places.cities ?? [])
+        .map((c) => {
+          const xy = projection(c.lngLat);
+          if (!xy) return null;
+          const minK = c.tier === 1 ? (dense ? 1.4 : 1) : dense ? 2.4 : 1.7;
+          return { ...c, label: lang === 'mn' ? c.name : c.en ?? c.name, x: xy[0], y: xy[1], minK };
+        })
+        .filter(Boolean),
+    [projection, dense, lang]
   );
   const placeLabels = useMemo(
     () =>
@@ -257,10 +294,69 @@ export default function AtlasMap({
       .classed('off', off)
       .attr('fill', (d) => regionInk(d.id, dark))
       .text((d) => shortLabel(d.epoch.label));
-    withMotion(labAll, motionMs(600))
+    labAll
       .attr('x', (d) => labelXY(d)[0])
       .attr('y', (d) => labelXY(d)[1]);
-  }, [layered, events, selectedId, highlightIds, projection, ready, interactive, w, h, dark]);
+
+    /* — Нэрийн давхцал —
+       Улсын нэр (том улс эхэлж) хоорондоо давхцвал доош/дээш шилжүүлнэ.
+       Дараа нь улсын нэр, тэмдэгтэй давхцсан газарзүйн, хотын нэрийг нууна. */
+    // Бүх хайрцгийг дэлгэцийн координатаар хэмжинэ — бичээс бүр өөрийн
+    // transform-тэй тул getBBox() нийтлэг орон зайд байдаггүй.
+    const pad = 3;
+    const boxOf = (node) => {
+      const b = node.getBoundingClientRect();
+      return { x0: b.left - pad, y0: b.top - pad, x1: b.right + pad, y1: b.bottom + pad };
+    };
+    const hit = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+    const placed = [];
+    labAll.each(function place() {
+      if (this.classList.contains('off')) return;
+      const y0 = Number(this.getAttribute('y'));
+      const step = (13 * labelScale) / kNow;
+      for (const dy of [0, step, -step, 2 * step, -2 * step, 3 * step]) {
+        this.setAttribute('y', y0 + dy);
+        const box = boxOf(this);
+        if (!placed.some((p) => hit(p, box))) { placed.push(box); return; }
+      }
+      this.setAttribute('y', y0);
+      placed.push(boxOf(this));
+    });
+    const marks = [];
+    svg.selectAll('g.event-marker circle.event-ring').each(function mark() { marks.push(boxOf(this)); });
+    const blockers = placed.concat(marks);
+    const free = (box) => !blockers.some((p) => hit(p, box));
+
+    // Хотууд эхэлж (нийслэл түрүүлж): нэр нь баруун талдаа, багтахгүй бол
+    // зүүн талдаа; аль нь ч багтахгүй бол тэмдэгтэйгээ хамт нуугдана.
+    const cityNodes = svg.selectAll('g.cities g.city').nodes()
+      .sort((p, q) => Number(p.dataset.tier) - Number(q.dataset.tier));
+    for (const g of cityNodes) {
+      g.classList.remove('collide');
+      if (g.classList.contains('hidden')) continue;
+      const text = g.querySelector('text');
+      const mark = g.querySelector('rect');
+      text.setAttribute('text-anchor', 'start');
+      text.setAttribute('x', 5.5 / kNow);
+      let box = boxOf(text);
+      if (!free(box)) {
+        text.setAttribute('text-anchor', 'end');
+        text.setAttribute('x', -5.5 / kNow);
+        box = boxOf(text);
+      }
+      const markBox = boxOf(mark);
+      if (free(box) && free(markBox)) blockers.push(box, markBox);
+      else g.classList.add('collide');
+    }
+
+    svg.selectAll('g.place-labels text').each(function cull() {
+      this.classList.remove('collide');
+      if (this.classList.contains('hidden')) return;
+      const box = boxOf(this);
+      if (free(box)) blockers.push(box);
+      else this.classList.add('collide');
+    });
+  }, [layered, events, selectedId, highlightIds, projection, ready, interactive, w, h, dark, k, lang, labelScale]);
 
   /* ---------- Үйл явдлын тэмдэг ---------- */
   useEffect(() => {
@@ -357,6 +453,11 @@ export default function AtlasMap({
           onClick={() => cb.current.onBackgroundClick?.()}
         >
           <defs>
+            {landPath && (
+              <clipPath id={clipId}>
+                <path d={landPath} />
+              </clipPath>
+            )}
             {regions.map((r) => (
               <pattern
                 key={r.id}
@@ -374,6 +475,15 @@ export default function AtlasMap({
             <rect className="sea" width={w} height={h} />
             <path className="graticule" d={graticulePath} />
             {landPath && <path className="land" d={landPath} vectorEffect="non-scaling-stroke" />}
+            {/* Улсын будгийг хуурай газраар таслана — далай руу асгарахгүй. */}
+            <g className="regions" clipPath={landPath ? `url(#${clipId})` : undefined} />
+            <g className="rivers" aria-hidden="true">
+              {riverPaths.map((r) => (
+                <path key={r.name} className="river" d={r.d} vectorEffect="non-scaling-stroke">
+                  <title>{r.name}</title>
+                </path>
+              ))}
+            </g>
             <g className="lakes">
               {lakePaths.map((l) => (
                 <path key={l.name} className="lake" d={l.d} vectorEffect="non-scaling-stroke">
@@ -381,7 +491,6 @@ export default function AtlasMap({
                 </path>
               ))}
             </g>
-            <g className="regions" />
             <g className="arcs">
               {arcs.map((d, i) => (
                 <path key={i} className="relation-arc" d={d} vectorEffect="non-scaling-stroke" />
@@ -397,6 +506,19 @@ export default function AtlasMap({
                 >
                   {p.label}
                 </text>
+              ))}
+            </g>
+            <g className="cities" aria-hidden="true">
+              {cities.map((c) => (
+                <g
+                  key={c.name}
+                  className={`city tier-${c.tier} ${k < c.minK ? 'hidden' : ''}`}
+                  data-tier={c.tier}
+                  transform={`translate(${c.x},${c.y})`}
+                >
+                  <rect className="city-mark" x={-2.4 / k} y={-2.4 / k} width={4.8 / k} height={4.8 / k} />
+                  <text y={3.5 / k}>{c.label}</text>
+                </g>
               ))}
             </g>
             <g className="region-labels" aria-hidden="true" />

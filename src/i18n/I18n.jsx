@@ -106,10 +106,24 @@ export function LangSwitch() {
   );
 }
 
-/** Толгой хэсгийн өнгөний загварын сэлгүүр. */
+const dotStyle = (th) => ({ background: `linear-gradient(135deg, ${th.swatch[0]} 50%, ${th.swatch[1]} 50%)` });
+
+/** Толгой хэсгийн өнгөний загварын сэлгүүр (утсан дээр нэг товчоор ээлжилнэ). */
 export function ThemeSwitch() {
   const { theme, setTheme, t } = useI18n();
+  const idx = THEMES.findIndex((x) => x.id === theme);
+  const nextTheme = THEMES[(idx + 1) % THEMES.length];
   return (
+    <>
+    <button
+      type="button"
+      className="theme-cycle"
+      aria-label={`${t('theme.switch')}: ${t(`theme.${theme}`)}`}
+      title={t(`theme.${nextTheme.id}`)}
+      onClick={() => setTheme(nextTheme.id)}
+    >
+      <span className="dot" style={dotStyle(THEMES[idx])} />
+    </button>
     <div className="theme-switch" role="group" aria-label={t('theme.switch')}>
       {THEMES.map((th) => (
         <button
@@ -121,12 +135,10 @@ export function ThemeSwitch() {
           title={t(`theme.${th.id}`)}
           onClick={() => setTheme(th.id)}
         >
-          <span
-            className="dot"
-            style={{ background: `linear-gradient(135deg, ${th.swatch[0]} 50%, ${th.swatch[1]} 50%)` }}
-          />
+          <span className="dot" style={dotStyle(th)} />
         </button>
       ))}
     </div>
+    </>
   );
 }

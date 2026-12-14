@@ -44,11 +44,34 @@ export function fullExtent(projection, width, height) {
 }
 
 /**
- * Хаагдаагүй олон өнцөгтөөс GeoJSON Feature үүсгэнэ. Гадна цагираг буруу
- * чиглэлтэй (бөмбөрцгийн үлдсэн хэсгийг дүрсэлсэн) бол эргүүлнэ.
+ * Чайкины зүсэлт — гараар зурсан шулуун ирмэгийг зөөлөн муруй болгоно.
+ * Хүрээ, талбай бараг өөрчлөгдөхгүй; зөвхөн өнцөг нь мохоно.
  */
-export function polygonFeature(polygon) {
-  const ring = polygon.concat([polygon[0]]);
+export function smoothRing(points, iterations = 2) {
+  let pts = points;
+  if (pts.length > 1 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) {
+    pts = pts.slice(0, -1);
+  }
+  for (let it = 0; it < iterations; it += 1) {
+    const out = [];
+    for (let i = 0; i < pts.length; i += 1) {
+      const [x0, y0] = pts[i];
+      const [x1, y1] = pts[(i + 1) % pts.length];
+      out.push([0.75 * x0 + 0.25 * x1, 0.75 * y0 + 0.25 * y1]);
+      out.push([0.25 * x0 + 0.75 * x1, 0.25 * y0 + 0.75 * y1]);
+    }
+    pts = out;
+  }
+  return pts;
+}
+
+/**
+ * Хаагдаагүй олон өнцөгтөөс GeoJSON Feature үүсгэнэ (ирмэгийг зөөлрүүлж).
+ * Гадна цагираг буруу чиглэлтэй (бөмбөрцгийн үлдсэн хэсгийг дүрсэлсэн) бол эргүүлнэ.
+ */
+export function polygonFeature(polygon, { smooth = true } = {}) {
+  const base = smooth ? smoothRing(polygon) : polygon;
+  const ring = base.concat([base[0]]);
   const feat = { type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] } };
   if (d3.geoArea(feat) > 2 * Math.PI) {
     feat.geometry.coordinates[0] = ring.slice().reverse();
