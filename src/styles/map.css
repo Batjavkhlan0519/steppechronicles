@@ -562,18 +562,7 @@
 
 /* — Газрын гадарга — */
 .terrain { pointer-events: none; }
-.plateau { fill: var(--plateau); }
 .desert { opacity: 0.9; }
 .stipple-dot { fill: var(--desert-dot); }
-.relief {
-  fill: none;
-  stroke: var(--relief);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.hachure {
-  fill: none;
-  stroke: var(--ridge);
-  stroke-width: 0.75px;
-  stroke-linecap: round;
-}
+
+.relief-img { pointer-events: none; image-rendering: auto; }

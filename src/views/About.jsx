@@ -19,6 +19,7 @@ const SOURCES = [
   ['Dzungar genocide — Wikipedia', 'https://en.wikipedia.org/wiki/Dzungar_genocide'],
   ['Kazakh–Dzungar War (1723–1730) — Wikipedia', 'https://en.wikipedia.org/wiki/Kazakh%E2%80%93Dzungar_War_(1723%E2%80%931730)'],
   ['Natural Earth 1:50m land (world-atlas)', 'https://github.com/topojson/world-atlas'],
+  ['Natural Earth 1:50m shaded relief (SR_50M)', 'https://www.naturalearthdata.com/downloads/50m-raster-data/50m-shaded-relief/'],
 ];
 
 function Sources() {

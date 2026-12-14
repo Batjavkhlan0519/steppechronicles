@@ -6,6 +6,7 @@ import { useSize } from '../lib/useSize.js';
 import { regionColor, regionInk } from '../lib/palette.js';
 import places from '../data/places.json';
 import { useI18n } from '../i18n/I18n.jsx';
+import { renderRelief } from '../lib/relief.js';
 
 /**
  * CSS дэх prefers-reduced-motion дүрэм d3-ийн JS шилжилтэд нөлөөлдөггүй тул
@@ -32,42 +33,6 @@ function useStable(list, signature) {
   const ref = useRef({ signature: null, list });
   if (ref.current.signature !== signature) ref.current = { signature, list };
   return ref.current.list;
-}
-
-/**
- * Нурууны шугамын дагуух хөндлөн зураасууд (хэвлэмэл атласын уулын тэмдэг).
- * Зураасын урт нурууны төгсгөл рүү нарийсч, тогтмол бус хэмнэлтэй байна.
- */
-function hachures(pts, maxLen, degPx) {
-  if (pts.length < 2) return '';
-  const cum = [0];
-  for (let i = 1; i < pts.length; i += 1) {
-    cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-  }
-  const total = cum[cum.length - 1];
-  const step = Math.max(1.6, degPx * 0.22);
-  let seg = 0;
-  let out = '';
-  for (let s = step / 2, i = 0; s < total; s += step, i += 1) {
-    while (seg < pts.length - 2 && cum[seg + 1] < s) seg += 1;
-    const span = cum[seg + 1] - cum[seg] || 1;
-    const t = (s - cum[seg]) / span;
-    const [x0, y0] = pts[seg];
-    const [x1, y1] = pts[seg + 1];
-    const x = x0 + (x1 - x0) * t;
-    const y = y0 + (y1 - y0) * t;
-    const dx = (x1 - x0) / span;
-    const dy = (y1 - y0) / span;
-    const taper = Math.sin(Math.PI * Math.min(1, Math.max(0, s / total))) ** 0.6;
-    const jitter = 0.55 + 0.45 * Math.abs(Math.sin(i * 2.399));
-    const len = maxLen * taper * jitter;
-    if (len < 0.8) continue;
-    // Сүүдэртэй (зүүн өмнөд) тал урт.
-    const a = len * 0.55;
-    const b = len * 1.0;
-    out += `M${(x - dy * -a).toFixed(1)},${(y + dx * -a).toFixed(1)}L${(x - dy * b).toFixed(1)},${(y + dx * b).toFixed(1)}`;
-  }
-  return out;
 }
 
 /** Нээлттэй шугамын Чайкины зөөлрүүлэлт — төгсгөлийн цэгүүд хэвээр. */
@@ -111,7 +76,8 @@ export default function AtlasMap({
   ariaLabel,
   children,
 }) {
-  const { t, lang, dark } = useI18n();
+  const { t, lang, dark, theme } = useI18n();
+  const [reliefHref, setReliefHref] = useState(null);
   const { ref: frameRef, width, height } = useSize();
   const svgRef = useRef(null);
   const zoomRef = useRef(null);
@@ -140,6 +106,18 @@ export default function AtlasMap({
   const projection = useMemo(() => makeProjection(w, h, { padding, insetLeft }), [w, h, padding, insetLeft]);
   const path = useMemo(() => d3.geoPath(projection), [projection]);
   const panExtent = useMemo(() => fullExtent(projection, w, h), [projection, w, h]);
+
+  // Бодит хотгор гүдгэр — хэмжээ эсвэл загвар солигдох бүрд дахин зурна.
+  useEffect(() => {
+    if (w < 2 || h < 2) return undefined;
+    let live = true;
+    const id = setTimeout(() => {
+      renderRelief(projection, w, h, theme)
+        .then((href) => { if (live) setReliefHref(href); })
+        .catch((err) => console.error(err));
+    }, 30);
+    return () => { live = false; clearTimeout(id); };
+  }, [projection, w, h, theme]);
   // Жижиг зурагт (нүүр, өгүүлэмж) нэрийг багасгаж давхцлыг цөөрүүлнэ.
   const labelScale = Math.min(1, Math.max(0.78, w / 1150));
   const landPath = useMemo(() => (land ? path(land) : null), [land, path]);
@@ -160,16 +138,6 @@ export default function AtlasMap({
     const degPx = a && b ? Math.hypot(b[0] - a[0], b[1] - a[1]) : 10;
     return {
       degPx,
-      ranges: tr.ranges.map((r) => {
-        const coords = smoothLine(r.line, 3);
-        return {
-          id: r.id,
-          w: r.w * degPx * 1.1,
-          d: path({ type: 'LineString', coordinates: coords }),
-          hachures: hachures(coords.map((c) => projection(c)).filter(Boolean), r.w * degPx * 0.42, degPx),
-        };
-      }),
-      plateaus: tr.plateaus.map((pl) => ({ id: pl.id, d: path(polygonFeature(pl.polygon)) })),
       deserts: tr.deserts.map((ds) => ({ id: ds.id, d: path(polygonFeature(ds.polygon)) })),
     };
   }, [path, projection]);
@@ -523,12 +491,6 @@ export default function AtlasMap({
             )}
             {terrain && (
               <>
-                <filter id={`${clipId}-relief`} x="-10%" y="-10%" width="120%" height="120%">
-                  <feGaussianBlur stdDeviation={terrain.degPx * 0.55} />
-                </filter>
-                <filter id={`${clipId}-soft`} x="-10%" y="-10%" width="120%" height="120%">
-                  <feGaussianBlur stdDeviation={terrain.degPx * 0.6} />
-                </filter>
                 <pattern id={`${clipId}-stipple`} patternUnits="userSpaceOnUse" width="6" height="6">
                   <circle className="stipple-dot" cx="1.5" cy="1.5" r="0.75" />
                   <circle className="stipple-dot" cx="4.5" cy="4.5" r="0.6" />
@@ -554,30 +516,19 @@ export default function AtlasMap({
             {landPath && <path className="land" d={landPath} vectorEffect="non-scaling-stroke" />}
             {terrain && landPath && (
               <g className="terrain" clipPath={`url(#${clipId})`} aria-hidden="true">
-                <g filter={`url(#${clipId}-soft)`}>
-                  {terrain.plateaus.map((pl) => <path key={pl.id} className="plateau" d={pl.d} />)}
-                </g>
                 {terrain.deserts.map((ds) => (
                   <path key={ds.id} className="desert" d={ds.d} fill={`url(#${clipId}-stipple)`} />
-                ))}
-                <g filter={`url(#${clipId}-relief)`}>
-                  {terrain.ranges.map((r) => (
-                    <path
-                      key={`s-${r.id}`}
-                      className="relief"
-                      d={r.d}
-                      strokeWidth={r.w}
-                      transform={`translate(${terrain.degPx * 0.15},${terrain.degPx * 0.2})`}
-                    />
-                  ))}
-                </g>
-                {terrain.ranges.map((r) => (
-                  <path key={`h-${r.id}`} className="hachure" d={r.hachures} vectorEffect="non-scaling-stroke" />
                 ))}
               </g>
             )}
             {/* Улсын будгийг хуурай газраар таслана — далай руу асгарахгүй. */}
             <g className="regions" clipPath={landPath ? `url(#${clipId})` : undefined} />
+            {/* Бодит хотгор гүдгэр улсын будгийн дээр — уул нуруу улс бүрийн дотор харагдана. */}
+            {reliefHref && landPath && (
+              <g className="terrain" clipPath={`url(#${clipId})`} aria-hidden="true">
+                <image className="relief-img" href={reliefHref} x="0" y="0" width={w} height={h} preserveAspectRatio="none" />
+              </g>
+            )}
             <g className="rivers" aria-hidden="true">
               {riverPaths.map((r) => (
                 <path key={r.name} className="river" d={r.d} vectorEffect="non-scaling-stroke">
