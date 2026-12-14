@@ -103,6 +103,7 @@ export default function AtlasMap({
   interactive = true,
   showZoom = true,
   padding = 8,
+  insetLeft = 0,
   onSelectRegion,
   onSelectEvent,
   onBackgroundClick,
@@ -136,7 +137,7 @@ export default function AtlasMap({
   // Нарийн дэлгэцэд бичээсийг цөөрүүлж, жижигрүүлнэ.
   const dense = w < 640;
 
-  const projection = useMemo(() => makeProjection(w, h, { padding }), [w, h, padding]);
+  const projection = useMemo(() => makeProjection(w, h, { padding, insetLeft }), [w, h, padding, insetLeft]);
   const path = useMemo(() => d3.geoPath(projection), [projection]);
   const panExtent = useMemo(() => fullExtent(projection, w, h), [projection, w, h]);
   // Жижиг зурагт (нүүр, өгүүлэмж) нэрийг багасгаж давхцлыг цөөрүүлнэ.

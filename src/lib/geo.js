@@ -23,14 +23,14 @@ export function boxFeature([[x0, y0], [x1, y1]]) {
  * төвд нь тавьж, өргөргийн шугамыг нумарсан байдлаар харуулна.
  * Босоо хүрээнд бүрэн хүрээг багтаавал зураг өчүүхэн болох тул цөмийг тааруулна.
  */
-export function makeProjection(width, height, { padding = 0, box = null } = {}) {
+export function makeProjection(width, height, { padding = 0, box = null, insetLeft = 0 } = {}) {
   const proj = d3.geoConicEqualArea()
     .parallels([30, 60])
     .rotate([-92, 0])
     .center([0, 44]);
 
-  const chosen = box ?? (width / height < 1.15 ? CORE_BOX : FIT_BOX);
-  proj.fitExtent([[padding, padding], [width - padding, height - padding]], boxFeature(chosen));
+  const chosen = box ?? ((width - insetLeft) / height < 1.15 ? CORE_BOX : FIT_BOX);
+  proj.fitExtent([[padding + insetLeft, padding], [width - padding, height - padding]], boxFeature(chosen));
   return proj;
 }
 

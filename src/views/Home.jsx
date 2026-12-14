@@ -3,7 +3,8 @@ import AtlasMap from '../components/AtlasMap.jsx';
 import EmpireChart from '../components/EmpireChart.jsx';
 import TourList from '../components/TourList.jsx';
 import { YEAR_MIN, YEAR_MAX } from '../lib/data.js';
-import { eraForYear } from '../lib/eras.js';
+import { ERAS, eraForYear } from '../lib/eras.js';
+import { useSize } from '../lib/useSize.js';
 import { href } from '../lib/router.js';
 import { useI18n } from '../i18n/I18n.jsx';
 
@@ -53,38 +54,59 @@ export default function Home({ onNavigate }) {
   const events = useMemo(() => data.visibleEventsFor(year, 6), [data, year]);
   const era = eraForYear(year);
   const { counts } = data;
+  // Текст зүүн талд давхарладаг тул газрын зургийн төвийг баруун тийш шилжүүлнэ.
+  const { ref: heroRef, width: heroW } = useSize();
+  const inset = heroW > 900 ? Math.min(660, heroW * 0.42) : 0;
 
   return (
     <div className="view home">
       <section className="hero">
-        <div className="hero-text">
-          <p className="t-eyebrow hero-eyebrow">{t('home.eyebrow')}</p>
-          <h1 className="hero-title">{t('home.title')}</h1>
-          <p className="hero-sub">{t('home.sub')}</p>
-          <p className="hero-lede">{t('home.lede')}</p>
-          <div className="hero-actions">
-            <a className="btn primary" href="#/story">{t('home.ctaStory')} <span className="arrow">→</span></a>
-            <a className="btn" href={href.atlas(year)}>{t('home.ctaAtlas')}</a>
-          </div>
-          <p className="hero-en" lang={lang === 'en' ? 'mn' : 'en'}>{t('home.otherLang')}</p>
-        </div>
-
-        <div className="hero-map">
+        <div className="hero-map" ref={heroRef}>
           <AtlasMap
             regions={regions}
             events={events}
             interactive={false}
             padding={16}
+            insetLeft={inset}
             onBackgroundClick={() => onNavigate({ view: 'atlas', year })}
             ariaLabel={t('home.mapAria', year)}
-          >
-            <div className="hero-year" aria-live="off">
-              <span className="hero-year-num">{year}</span>
-              {era && <span className="hero-year-era">{t(`era.${era.from}`)}</span>}
-            </div>
-            <a className="btn small hero-open" href={href.atlas(year)}>{t('home.openYear')}</a>
-          </AtlasMap>
+          />
+          <div className="hero-scrim" aria-hidden="true" />
+          <div className="hero-year" aria-live="off">
+            <span className="hero-year-num">{year}</span>
+            {era && <span className="hero-year-era">{t(`era.${era.from}`)}</span>}
+          </div>
         </div>
+
+        <div className="hero-copy">
+          <p className="t-eyebrow hero-eyebrow">{t('home.eyebrow')}</p>
+          <h1 className="hero-title">{t('home.title')}</h1>
+          <p className="hero-hook">{t('home.hook')}</p>
+          <p className="hero-facts">{t('home.facts', counts.regions, counts.events, counts.tours)}</p>
+          <div className="hero-actions">
+            <a className="btn primary" href="#/story">{t('home.ctaStory')} <span className="arrow">→</span></a>
+            <a className="btn" href={href.atlas(year)}>{t('home.ctaAtlas')}</a>
+          </div>
+        </div>
+
+        <ol className="hero-rail" aria-label={t('home.railAria')}>
+          {ERAS.map((e) => {
+            const active = era?.from === e.from;
+            return (
+              <li
+                key={e.from}
+                className={active ? 'active' : ''}
+                style={{ flexGrow: e.to + 1 - e.from }}
+              >
+                <a href={href.atlas(Math.round((e.from + e.to) / 2))}>
+                  <span className="rail-years">{e.from}</span>
+                  <span className="rail-name">{t(`era.short.${e.from}`)}</span>
+                </a>
+              </li>
+            );
+          })}
+          <span className="rail-head" style={{ left: `${((year - YEAR_MIN) / (YEAR_MAX + 1 - YEAR_MIN)) * 100}%` }} aria-hidden="true" />
+        </ol>
       </section>
 
       <div className="stats" aria-label={t('home.statsAria')}>

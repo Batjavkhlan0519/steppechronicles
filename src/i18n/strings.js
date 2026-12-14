@@ -71,6 +71,10 @@ const mn = {
   'home.sub': 'Евразийн тал нутаг, 1500–1911',
   'home.lede':
     'Дөрвөн зуун жилийн турш Их Хааны сүүлчийн өв Чингисийн удмаас Далай ламд, Далай ламаас Бээжинд шилжиж, тал нутгийн сүүлчийн нүүдэлчин эзэнт гүрэн газрын зургаас арчигдаж, Халх бууж өгсөн шийдвэрээ хоёр зуун хорин жилийн дараа буцаав. Энэ атлас тэр бүх хил, харилцаа, эргэлтийн цэгийг он цагийн дарааллаар, бодит газарзүй дээр харуулна.',
+  'home.hook':
+    '1500 онд Монголчууд Их Хаантай байв. 1911 онд улсаа оршин тогтнуулахын тулд тусгаар тогтнолоо тунхаглах хэрэгтэй болов. Хооронд нь юу болсныг энэ газрын зураг өгүүлнэ.',
+  'home.facts': (r, e, t) => `${r} улс · ${e} үйл явдал · ${t} өгүүлэмж · нэг хөдөлгөөнт газрын зураг`,
+  'home.railAria': 'Эрин үеүд',
   'home.ctaStory': 'Өгүүлэмж унших',
   'home.ctaAtlas': 'Атлас нээх',
   'home.otherLang':
@@ -249,6 +253,10 @@ const en = {
   'home.sub': 'The Eurasian steppe, 1500–1911',
   'home.lede':
     'Over four centuries the last legacy of the Great Khans passed from the line of Chinggis to the Dalai Lama, and from the Dalai Lama to Beijing; the steppe’s last nomadic empire was wiped from the map; and Khalkha reversed, two hundred and twenty years later, the decision by which it had submitted. This atlas sets every border, relationship and turning point of that story on real geography, in the order it happened.',
+  'home.hook':
+    'In 1500 the Mongols still had a Great Khan. By 1911 they had to declare independence just to remain a state. This map shows what happened in between.',
+  'home.facts': (r, e, t) => `${r} polities · ${e} events · ${t} narratives · one moving map`,
+  'home.railAria': 'Eras',
   'home.ctaStory': 'Read the narratives',
   'home.ctaAtlas': 'Open the atlas',
   'home.otherLang':

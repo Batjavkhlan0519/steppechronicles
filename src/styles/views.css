@@ -26,76 +26,134 @@
 /* ============================================================
    Нүүр
    ============================================================ */
+/* Нүүр — газрын зураг бүтэн дэлгэцээр, дээр нь гарчиг, доор нь эрин үеийн зурвас. */
 .hero {
-  display: grid;
-  grid-template-columns: minmax(340px, 5fr) minmax(0, 7fr);
-  align-items: start;
+  position: relative;
+  height: calc(100vh - var(--header-h));
+  min-height: 600px;
+  overflow: hidden;
   border-bottom: 1px solid var(--rule);
 }
-.hero-text {
-  min-height: calc(100vh - var(--header-h));
-  padding: clamp(32px, 6vh, 72px) var(--gutter) clamp(32px, 6vh, 64px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+.hero-map { position: absolute; inset: 0; }
+.hero-map .atlas-map { position: absolute; inset: 0; background: var(--sea); }
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg,
+      var(--paper) 0%,
+      var(--paper) 38%,
+      color-mix(in srgb, var(--paper) 80%, transparent) 45%,
+      color-mix(in srgb, var(--paper) 30%, transparent) 52%,
+      transparent 60%),
+    linear-gradient(0deg, color-mix(in srgb, var(--paper) 85%, transparent) 0, transparent 120px);
 }
-.hero-eyebrow { margin-bottom: 26px; }
+.hero-copy {
+  position: absolute;
+  left: var(--gutter);
+  top: 50%;
+  transform: translateY(-56%);
+  width: min(560px, calc(37vw - var(--gutter)));
+  z-index: 2;
+}
+.hero-eyebrow { margin-bottom: 22px; }
 .hero-title {
   font-family: var(--display);
-  font-size: clamp(64px, 8.4vw, 134px);
-  font-weight: 600;
-  line-height: 0.92;
-  letter-spacing: -0.025em;
-}
-.hero-sub {
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 500;
-  font-size: clamp(22px, 2.3vw, 31px);
-  color: var(--ink-2);
-  margin-top: 18px;
-}
-.hero-lede { font-size: 18.5px; line-height: 1.62; color: var(--ink-2); max-width: 46ch; margin-top: 30px; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
-.hero-en { margin-top: 44px; font-family: var(--sans); font-size: 12.5px; color: var(--ink-4); line-height: 1.5; max-width: 44ch; }
-
-.hero-map {
-  position: sticky;
-  top: var(--header-h);
-  height: calc(100vh - var(--header-h));
-  border-left: 1px solid var(--rule);
-}
-.hero-map .atlas-map { position: absolute; inset: 0; }
-.hero-year {
-  position: absolute;
-  left: 22px;
-  bottom: 16px;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.hero-year-num {
-  font-family: var(--display);
-  font-size: clamp(64px, 8vw, 128px);
+  font-size: clamp(68px, 8.6vw, 148px);
   font-weight: 600;
   line-height: 0.88;
   letter-spacing: -0.03em;
+}
+.hero-hook {
+  margin-top: 26px;
+  font-family: var(--serif);
+  font-size: clamp(19px, 1.55vw, 23px);
+  line-height: 1.5;
+  color: var(--ink);
+  max-width: 30em;
+}
+.hero-facts {
+  margin-top: 16px;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+
+.hero-year {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 104px;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  z-index: 2;
+}
+.hero-year-num {
+  font-family: var(--display);
+  font-size: clamp(88px, 11vw, 196px);
+  font-weight: 600;
+  line-height: 0.8;
+  letter-spacing: -0.035em;
   color: var(--ink);
   font-variant-numeric: lining-nums proportional-nums;
+  paint-order: stroke;
+  -webkit-text-stroke: 6px color-mix(in srgb, var(--paper) 70%, transparent);
 }
 .hero-year-era {
+  margin-top: 10px;
   font-family: var(--display);
   font-style: italic;
   font-weight: 500;
-  font-size: 19px;
+  font-size: 21px;
   color: var(--ink-2);
-  padding-left: 6px;
 }
-.hero-open {
+
+/* — Эрин үеийн зурвас — */
+.hero-rail {
   position: absolute;
-  right: 16px;
-  bottom: 16px;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 26px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hero-rail li { flex-basis: 0; min-width: 0; }
+.hero-rail a {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 9px;
+  border-top: 2px solid var(--rule-strong);
+  text-decoration: none;
+  color: var(--ink-3);
+  transition: color 0.2s, border-color 0.2s;
+}
+.hero-rail a:hover { color: var(--ink); border-color: var(--ink-2); }
+.hero-rail li.active a { color: var(--ink); border-color: var(--seal); }
+.rail-years { font-family: var(--mono); font-size: 11px; }
+.rail-name {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rail-head {
+  position: absolute;
+  top: -5px;
+  width: 2px;
+  height: 12px;
+  margin-left: -1px;
+  background: var(--seal);
+  pointer-events: none;
 }
 
 .stats {
@@ -395,9 +453,16 @@
 }
 
 @media (max-width: 900px) {
-  .hero { grid-template-columns: 1fr; }
-  .hero-text { min-height: 0; }
-  .hero-map { position: relative; top: auto; height: 62vh; border-left: none; border-top: 1px solid var(--rule); }
+  .hero { height: auto; min-height: 0; display: flex; flex-direction: column; }
+  .hero-map { position: relative; inset: auto; height: 54vh; order: 1; }
+  .hero-scrim { background: linear-gradient(0deg, color-mix(in srgb, var(--paper) 80%, transparent) 0, transparent 90px); }
+  .hero-year { bottom: 14px; }
+  .hero-year-num { font-size: 76px; }
+  .hero-year-era { font-size: 17px; margin-top: 6px; }
+  .hero-rail { position: relative; left: auto; right: auto; bottom: auto; order: 2; margin: 14px var(--gutter) 0; }
+  .rail-name { display: none; }
+  .hero-copy { position: static; transform: none; width: auto; order: 3; padding: 28px var(--gutter) 44px; }
+  .hero-title { font-size: clamp(56px, 15vw, 88px); }
   .section-head { grid-template-columns: 1fr; gap: 16px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stat:nth-child(2) { border-right: none; }
