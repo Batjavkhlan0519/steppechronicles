@@ -158,9 +158,9 @@ img, svg { display: block; }
 }
 .brand-mark { align-self: center; flex-shrink: 0; display: block; }
 .seal-bg { fill: var(--seal); }
-.seal-cut { fill: none; stroke: var(--on-seal); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.seal-frame { stroke-width: 1.1; }
-.seal-cut-fill { fill: var(--on-seal); }
+.seal-cut { fill: none; stroke: var(--on-seal); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.seal-thin { stroke-width: 1.1; }
+
 .brand-name {
   font-family: var(--display);
   font-size: 23px;
