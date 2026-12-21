@@ -33,7 +33,6 @@ const mn = {
     'Дотоод Азийн дөрвөн зууны интерактив атлас. Бүх огноо, тоо баримт эрдэм шинжилгээний эх сурвалжаар шалгагдсан; зөвхөн баталгаажсан эх сурвалжийн эшлэлийг үлдээсэн.',
   'foot.navAria': 'Хөлийн цэс',
   'foot.extAria': 'Гадаад холбоос',
-  'foot.source': 'GitHub дээрх эх код',
   'foot.tagline': 'Steppe Chronicles · an interactive atlas of Inner Asia, 1500–1911',
 
   'era.1500': 'Монголын задрал',
@@ -215,7 +214,6 @@ const en = {
     'An interactive atlas of four centuries of Inner Asian history. Every date and figure was checked against scholarly sources; only quotations from verifiable sources were kept.',
   'foot.navAria': 'Footer menu',
   'foot.extAria': 'External links',
-  'foot.source': 'Source code on GitHub',
   'foot.tagline': 'Талын Шастир · Дотоод Азийн интерактив атлас, 1500–1911',
 
   'era.1500': 'Mongol fragmentation',

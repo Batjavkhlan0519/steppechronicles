@@ -16,9 +16,6 @@ export default function Footer() {
         <a href={href.about()}>{t('nav.aboutLong')}</a>
       </nav>
       <nav aria-label={t('foot.extAria')}>
-        <a href="https://github.com/Batjavkhlan0519/steppechronicles" target="_blank" rel="noreferrer">
-          {t('foot.source')}
-        </a>
         <span className="foot-en" lang={lang === 'en' ? 'mn' : 'en'}>{t('foot.tagline')}</span>
       </nav>
     </footer>

@@ -1,7 +1,6 @@
 import { useI18n } from '../i18n/I18n.jsx';
 import { href } from '../lib/router.js';
 
-const REPO = 'https://github.com/Batjavkhlan0519/steppechronicles';
 
 /** Баримт шалгахад бодитоор ашигласан эх сурвалж. */
 const CONSULTED = [
@@ -62,7 +61,7 @@ const READING = [
 ];
 
 const MAP_DATA = [
-  ['Natural Earth 1:50m land (via world-atlas)', 'https://github.com/topojson/world-atlas'],
+  ['Natural Earth 1:50m land', 'https://www.naturalearthdata.com/downloads/50m-physical-vectors/'],
   ['Natural Earth 1:50m shaded relief (SR_50M)', 'https://www.naturalearthdata.com/downloads/50m-raster-data/50m-shaded-relief/'],
 ];
 
@@ -187,11 +186,6 @@ function AboutMn({ counts }) {
 
         <h2>Газрын зургийн өгөгдөл</h2>
         <LinkList items={MAP_DATA} />
-        <p>
-          Бүрэн жагсаалт, шалгалтын тайлан төслийн{' '}
-          <a href={REPO} target="_blank" rel="noreferrer">GitHub репозитори</a>{' '}
-          дахь <code>RESEARCH_NOTES.md</code>, <code>FACT_CHECK_REPORT.md</code> файлд бий.
-        </p>
 
         <div className="byline">
           Бүтээсэн: Батжавхлан · Улаанбаатар, 2026.<br />
@@ -300,11 +294,6 @@ function AboutEn({ counts }) {
 
         <h2>Map data</h2>
         <LinkList items={MAP_DATA} />
-        <p>
-          The full list and the fact-check report are in <code>RESEARCH_NOTES.md</code> and{' '}
-          <code>FACT_CHECK_REPORT.md</code> in the project’s{' '}
-          <a href={REPO} target="_blank" rel="noreferrer">GitHub repository</a> (in Mongolian).
-        </p>
 
         <div className="byline">
           Made by Batjavkhlan · Ulaanbaatar, 2026.<br />
