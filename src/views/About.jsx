@@ -3,32 +3,96 @@ import { href } from '../lib/router.js';
 
 const REPO = 'https://github.com/Batjavkhlan0519/steppechronicles';
 
-const SOURCES = [
-  ['Peter C. Perdue — China Marches West: The Qing Conquest of Central Eurasia', 'https://www.hup.harvard.edu/books/9780674057432'],
-  ['Ch’ing Policies in Outer Mongolia 1900–1911 — Modern Asian Studies (Cambridge)', 'https://www.cambridge.org/core/journals/modern-asian-studies/article/abs/ching-policies-in-outer-mongolia-19001911/3CBB545BDD5D566412412FDCDBAD0C38'],
-  ['The Kenesary Kasymov Rebellion (1837–1847) — Cambridge', 'https://www.cambridge.org/core/services/aop-cambridge-core/content/view/348C2F1F0F8486F2BAE99029EAB7FD7D/S0090599200011053a.pdf/the-kenesary-kasymov-rebellion-18371847-a-national-liberation-movement-or-a-protest-of-restoration.pdf'],
-  ['Yeke Caaji — the Mongol-Oirat Great Code, 1640 (Cardiff ORCA)', 'https://orca.cardiff.ac.uk/118203/'],
-  ['Revisiting History: Debt and Protest during the Manchu Period — UCL', 'https://blogs.ucl.ac.uk/mongolian-economy/2017/05/15/revisiting-history-debt-and-protest-during-the-manchu-period/'],
-  ['Treasury of Lives — Danzanravjaa', 'https://treasuryoflives.org/bo/biographies/view/Danzanravjaa/13588'],
-  ['London and Mongolian Independence — E-International Relations', 'https://www.e-ir.info/2022/08/12/london-and-mongolian-independence/'],
-  ['Menggu lüli 蒙古律例 — chinaknowledge.de', 'http://www.chinaknowledge.de/Literature/Historiography/menggulvli.html'],
-  ['Treaty of Küçük Kaynarca — Britannica', 'https://www.britannica.com/event/Treaty-of-Kucuk-Kaynarca'],
-  ['Dzungarian invasions — e-history.kz', 'https://e-history.kz/en/history-of-kazakhstan/show/9560'],
-  ['Mongolia under Qing rule — Wikipedia', 'https://en.wikipedia.org/wiki/Mongolia_under_Qing_rule'],
-  ['Mongolian Revolution of 1911 — Wikipedia', 'https://en.wikipedia.org/wiki/Mongolian_Revolution_of_1911'],
-  ['Dzungar genocide — Wikipedia', 'https://en.wikipedia.org/wiki/Dzungar_genocide'],
-  ['Kazakh–Dzungar War (1723–1730) — Wikipedia', 'https://en.wikipedia.org/wiki/Kazakh%E2%80%93Dzungar_War_(1723%E2%80%931730)'],
-  ['Natural Earth 1:50m land (world-atlas)', 'https://github.com/topojson/world-atlas'],
+/** Баримт шалгахад бодитоор ашигласан эх сурвалж. */
+const CONSULTED = [
+  ['Peter C. Perdue, China Marches West: The Qing Conquest of Central Eurasia (Harvard University Press, 2005)', 'https://www.hup.harvard.edu/books/9780674057432'],
+  ['“Ch’ing Policies in Outer Mongolia, 1900–1911,” Modern Asian Studies (Cambridge University Press)', 'https://www.cambridge.org/core/journals/modern-asian-studies/article/abs/ching-policies-in-outer-mongolia-19001911/3CBB545BDD5D566412412FDCDBAD0C38'],
+  ['“The Kenesary Kasymov Rebellion (1837–1847),” Cambridge University Press', 'https://www.cambridge.org/core/services/aop-cambridge-core/content/view/348C2F1F0F8486F2BAE99029EAB7FD7D/S0090599200011053a.pdf/the-kenesary-kasymov-rebellion-18371847-a-national-liberation-movement-or-a-protest-of-restoration.pdf'],
+  ['“Yeke Caaji: the Mongol-Oirat Great Code of 1640,” Cardiff University (ORCA)', 'https://orca.cardiff.ac.uk/118203/'],
+  ['The Treasury of Lives — Danzanravjaa', 'https://treasuryoflives.org/bo/biographies/view/Danzanravjaa/13588'],
+  ['“Revisiting History: Debt and Protest during the Manchu Period,” UCL Mongolian Economy', 'https://blogs.ucl.ac.uk/mongolian-economy/2017/05/15/revisiting-history-debt-and-protest-during-the-manchu-period/'],
+  ['Menggu lüli 蒙古律例 (the Mongol Code), chinaknowledge.de', 'http://www.chinaknowledge.de/Literature/Historiography/menggulvli.html'],
+  ['Treaty of Küçük Kaynarca, Encyclopaedia Britannica', 'https://www.britannica.com/event/Treaty-of-Kucuk-Kaynarca'],
+];
+
+/** Тухайн сэдвийн стандарт судалгаа — эх сурвалж биш, цаашид унших жагсаалт. */
+const READING = [
+  {
+    key: 'overview',
+    items: [
+      'Nicola Di Cosmo, Allen J. Frank and Peter B. Golden (eds.), The Cambridge History of Inner Asia: The Chinggisid Age (Cambridge University Press, 2009)',
+      'Charles R. Bawden, The Modern History of Mongolia (Weidenfeld & Nicolson, 1968)',
+      'Christopher P. Atwood, Encyclopedia of Mongolia and the Mongol Empire (Facts On File, 2004)',
+      'Thomas J. Barfield, The Perilous Frontier: Nomadic Empires and China (Blackwell, 1989)',
+    ],
+  },
+  {
+    key: 'qing',
+    items: [
+      'Johan Elverskog, Our Great Qing: The Mongols, Buddhism, and the State in Late Imperial China (University of Hawai‘i Press, 2006)',
+      'Pamela Kyle Crossley, A Translucent Mirror: History and Identity in Qing Imperial Ideology (University of California Press, 1999)',
+      'Mark C. Elliott, The Manchu Way: The Eight Banners and Ethnic Identity in Late Imperial China (Stanford University Press, 2001)',
+      'James A. Millward, Eurasian Crossroads: A History of Xinjiang (Columbia University Press, 2007)',
+    ],
+  },
+  {
+    key: 'russia',
+    items: [
+      'Michael Khodarkovsky, Russia’s Steppe Frontier: The Making of a Colonial Empire, 1500–1800 (Indiana University Press, 2002)',
+      'Michael Khodarkovsky, Where Two Worlds Met: The Russian State and the Kalmyk Nomads, 1600–1771 (Cornell University Press, 1992)',
+      'Martha Brill Olcott, The Kazakhs (Hoover Institution Press, 1987)',
+      'Alan W. Fisher, The Crimean Tatars (Hoover Institution Press, 1978)',
+    ],
+  },
+  {
+    key: 'neighbours',
+    items: [
+      'John F. Richards, The Mughal Empire (Cambridge University Press, 1993)',
+      'Michael Axworthy, The Sword of Persia: Nader Shah, from Tribal Warrior to Conquering Tyrant (I.B. Tauris, 2006)',
+      'Virginia H. Aksan, Ottoman Wars, 1700–1870: An Empire Besieged (Longman, 2007)',
+      'Samuel Hawley, The Imjin War: Japan’s Sixteenth-Century Invasion of Korea and Attempt to Conquer China (Royal Asiatic Society, Korea Branch, 2005)',
+    ],
+  },
+  {
+    key: 'independence',
+    items: [
+      'Urgunge Onon and Derrick Pritchatt, Asia’s First Modern Revolution: Mongolia Proclaims Its Independence in 1911 (Brill, 1989)',
+    ],
+  },
+];
+
+const MAP_DATA = [
+  ['Natural Earth 1:50m land (via world-atlas)', 'https://github.com/topojson/world-atlas'],
   ['Natural Earth 1:50m shaded relief (SR_50M)', 'https://www.naturalearthdata.com/downloads/50m-raster-data/50m-shaded-relief/'],
 ];
 
-function Sources() {
+const GROUP_LABEL = {
+  mn: { overview: 'Ерөнхий', qing: 'Чин улс ба Монголчууд', russia: 'Орос ба тал нутаг', neighbours: 'Хөрш эзэнт гүрнүүд', independence: '1911 оны тусгаар тогтнол' },
+  en: { overview: 'Overviews', qing: 'The Qing and the Mongols', russia: 'Russia and the steppe', neighbours: 'Neighbouring empires', independence: 'Independence in 1911' },
+};
+
+function LinkList({ items }) {
   return (
     <ul className="sources">
-      {SOURCES.map(([label, url]) => (
+      {items.map(([label, url]) => (
         <li key={url}><a href={url} target="_blank" rel="noreferrer">{label}</a></li>
       ))}
     </ul>
+  );
+}
+
+function Reading({ lang }) {
+  return (
+    <div className="reading">
+      {READING.map((g) => (
+        <div key={g.key} className="reading-group">
+          <h3>{GROUP_LABEL[lang][g.key]}</h3>
+          <ul className="sources">
+            {g.items.map((it) => <li key={it}>{it}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -107,8 +171,22 @@ function AboutMn({ counts }) {
           өгүүлэмжийн алхам хүртэл.
         </p>
 
-        <h2>Гол эх сурвалж</h2>
-        <Sources />
+        <h2>Ашигласан эх сурвалж</h2>
+        <p>
+          Баримтыг шалгахад бодитоор ашигласан бүтээлүүд. Ерөнхий лавлах (Wikipedia гэх мэт)-ийг
+          зөвхөн эхний шатанд ашигласан тул энд жагсаагаагүй.
+        </p>
+        <LinkList items={CONSULTED} />
+
+        <h2>Цааш унших</h2>
+        <p>
+          Энэ үеийн стандарт эрдэм шинжилгээний бүтээлүүд, сэдвээр нь. Эдгээр нь атласын эх сурвалж
+          биш — сэдвийг гүнзгийрүүлэн судлахыг хүсвэл эхлэх цэг.
+        </p>
+        <Reading lang="mn" />
+
+        <h2>Газрын зургийн өгөгдөл</h2>
+        <LinkList items={MAP_DATA} />
         <p>
           Бүрэн жагсаалт, шалгалтын тайлан төслийн{' '}
           <a href={REPO} target="_blank" rel="noreferrer">GitHub репозитори</a>{' '}
@@ -206,8 +284,22 @@ function AboutEn({ counts }) {
           faithful translation of it.
         </p>
 
-        <h2>Main sources</h2>
-        <Sources />
+        <h2>Sources consulted</h2>
+        <p>
+          The works actually used to check the facts. General references such as Wikipedia were used
+          only as a starting point and are not listed.
+        </p>
+        <LinkList items={CONSULTED} />
+
+        <h2>Further reading</h2>
+        <p>
+          The standard scholarship on this period, by theme. These are not the atlas’s sources — they
+          are where to go next to study the subject in depth.
+        </p>
+        <Reading lang="en" />
+
+        <h2>Map data</h2>
+        <LinkList items={MAP_DATA} />
         <p>
           The full list and the fact-check report are in <code>RESEARCH_NOTES.md</code> and{' '}
           <code>FACT_CHECK_REPORT.md</code> in the project’s{' '}

@@ -490,3 +490,8 @@
   .sources { columns: 1; }
   .map-legend { display: none; }
 }
+
+.reading { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.reading-group h3 { margin-top: 18px; }
+.reading .sources { columns: 1; }
+.reading .sources li { color: var(--ink-2); font-size: 16px; }
